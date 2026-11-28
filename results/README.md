@@ -8,7 +8,9 @@
 
 ![Memoir 世界模型在 Val Seen 和 Val Unseen 上的导航结果对比](20261124-world-model-comparison/table-ii.png)
 
-[查看原尺寸 PNG（2962 × 1138）](20261124-world-model-comparison/table-ii.png)。由现有 Table II PDF 以 300 dpi 导出，保留原表格数值、加粗及实验设置脚注。
+表中加入了使用作者 IR2R 导航策略的 Loop 纯预训练模型（第 3,000 步）。粗体标出五组实验中各列按未舍入数值比较的最优结果。
+
+[原尺寸 PNG（2928 × 1239）](20261124-world-model-comparison/table-ii.png) · [矢量 PDF](20261124-world-model-comparison/table-ii.pdf) · [Markdown 表格](20261124-world-model-comparison/table-ii.md)
 
 ## 混合世界模型预训练第 5,000 步
 
