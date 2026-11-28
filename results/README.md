@@ -1,5 +1,9 @@
 # Memoir 实验结果
 
+## Loop 预训练第 3,000 步导航评估
+
+在作者 IR2R 导航策略下，val_seen 的 SR / SPL 为 72.90% / 66.69%，val_unseen 为 77.74% / 73.20%。固定 seed 0 后，复测的 2,349 条 val_unseen 轨迹与首次评估逐条一致。[评估报告与指标复算](20261129-loop-best3000-validation/README.md)
+
 ## 世界模型导航结果对比（Table II）
 
 ![Memoir 世界模型在 Val Seen 和 Val Unseen 上的导航结果对比](20261124-world-model-comparison/table-ii.png)

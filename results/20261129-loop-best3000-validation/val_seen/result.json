@@ -1,0 +1,67 @@
+{
+  "artifacts": {
+    "per-instruction-metrics.json": "2a37742015f236659db8b7d608164e7dc1e9ffd6daab7f15aef563da17b47999",
+    "predictions.json": "232f88fefb0fc3c0f1a3b84e6eff8361eb42abdad9be99800c4e4b8aab4b7802"
+  },
+  "checkpoint_id": "step-000000003000-ab14ce0de9474ffa87d388ee4c7aece4",
+  "completed_unix": 1795889104.8925514,
+  "composite_tensor_state_sha256": "407d4ddb2fed34eb2166417313961530df9e9174ce21fac53df2960f25ab4313",
+  "expected_instructions": 1011,
+  "metrics": {
+    "CLS": 73.31378046758677,
+    "SDTW": 64.18883827666328,
+    "action_steps": 5.525222551928783,
+    "lengths": 12.142464764856971,
+    "nDTW": 74.11945652845044,
+    "nav_error": 2.934046082761421,
+    "oracle_error": 1.7661148314047912,
+    "oracle_sr": 79.92087042532147,
+    "spl": 66.69260097808629,
+    "sr": 72.89812067260138,
+    "steps": 6.017804154302671
+  },
+  "planned_access_id": "LPR20261129-S01",
+  "protocol_sha256": "3488b264f9485b3413c544f9f2928ed03c37d5dbf89225ddc6378c7fd62d809b",
+  "provenance": {
+    "adaptation": "none; pure-pretraining WM transplant; no navigation optimization",
+    "author_nonworld_tensors": 552,
+    "loop_iterations": 2,
+    "policy_and_encoders": "author IR2R epoch9501, bit-identical donor tensors",
+    "pretrained_world_tensors": 82,
+    "trained_world_tensors": 81
+  },
+  "runtime": {
+    "elapsed_seconds": 269.4831586050568,
+    "excluded_future_metrics": {
+      "fut_obs_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fut_soft_obs_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fut_stop_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "excluded_future_metrics_reason": "Navigation argmax test does not measure teacher-forced prediction accuracy; do not report placeholders as accuracy",
+    "instructions": 1011,
+    "peak_allocated_bytes": 1138453504,
+    "peak_reserved_bytes": 1384120320
+  },
+  "seed": 0,
+  "split": "val_seen",
+  "status": "completed",
+  "step": 3000
+}

@@ -1,0 +1,71 @@
+{
+  "artifacts": {
+    "per-instruction-metrics.json": "1afffb168a834c80142a92ba49a88b5b8a2ca7e96b82d3f0dc49130e277895b3",
+    "predictions.json": "3e3ceff646edcd300dd98a497df0b99736bc30358db59e4da663f511ed932dbc"
+  },
+  "checkpoint_id": "step-000000003000-ab14ce0de9474ffa87d388ee4c7aece4",
+  "completed_unix": 1795877416.2244022,
+  "metrics": {
+    "CLS": 77.4334817884353,
+    "SDTW": 70.12062584023185,
+    "action_steps": 5.074074074074074,
+    "lengths": 10.317590745657247,
+    "nDTW": 78.82199496879161,
+    "nav_error": 2.5326640502682816,
+    "oracle_error": 1.5222799007866472,
+    "oracle_sr": 84.41890166028098,
+    "spl": 73.19783165685298,
+    "sr": 77.73520647083866,
+    "steps": 5.439761600681141
+  },
+  "protocol_sha256": "515985c12a01fa10a21e6f87f10b0cbc195f8b26931e990d8fe66e57f612366c",
+  "provenance": {
+    "adaptation": "none; pure-pretraining WM transplant; no navigation optimization",
+    "author_checkpoint_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+    "author_nonworld_tensors": 552,
+    "composite_tensor_state_sha256": "407d4ddb2fed34eb2166417313961530df9e9174ce21fac53df2960f25ab4313",
+    "frozen_base_sha256": "ddf57900a2ef39121a6ed97a61185603b2f04d968b183ac5cfad47a58ad5dd08",
+    "loop_iterations": 2,
+    "policy_and_encoders": "author IR2R epoch9501, bit-identical donor tensors",
+    "pretrained_world_tensors": 82,
+    "snapshot": "step-000000003000-44cf94188b1a49928b44be5c71a74cd8",
+    "snapshot_state_sha256": "ba0d7684480a73929ac935f0cc405d02a07999b897cffb1a1491d735f71a48e2",
+    "trained_world_tensors": 81,
+    "training_identity_sha256": "65f663b660efaf3547e8d84fe56f9dadebe677532ea39fad070c82efbc48fee3"
+  },
+  "runtime": {
+    "elapsed_seconds": 742.1227735419525,
+    "excluded_future_metrics": {
+      "fut_obs_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fut_soft_obs_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fut_stop_acc": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "excluded_future_metrics_reason": "Navigation argmax test does not measure teacher-forced prediction accuracy; do not report placeholders as accuracy",
+    "instructions": 2349,
+    "peak_allocated_bytes": 1109701632,
+    "peak_reserved_bytes": 1264582656
+  },
+  "schema": "memoir-loop-staged-evaluation-v1",
+  "selected_as_best": true,
+  "selection": "highest full val_unseen SR; ties retain earlier step; validation selected, not blind test",
+  "status": "completed",
+  "step": 3000
+}

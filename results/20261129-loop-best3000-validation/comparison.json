@@ -1,0 +1,338 @@
+{
+  "absolute_tolerance": 1e-09,
+  "reference_val_unseen": {
+    "coverage": {
+      "count_matches_expected": true,
+      "coverage_basis": "official tour IDs",
+      "expected_instructions": 2349,
+      "metric_rows": 2349,
+      "missing_official_ids": [],
+      "official_id_set_verified": true,
+      "prediction_and_metric_ids_equal": true,
+      "predictions": 2349,
+      "reported_runtime_count_matches": true,
+      "reported_runtime_instructions": 2349,
+      "unexpected_ids": [],
+      "unique_metric_ids": 2349,
+      "unique_prediction_ids": 2349,
+      "unique_scenes": 11
+    },
+    "directory": "reference",
+    "failure_count": 523,
+    "file_sha256": {
+      "per-instruction-metrics.json": "1afffb168a834c80142a92ba49a88b5b8a2ca7e96b82d3f0dc49130e277895b3",
+      "predictions.json": "3e3ceff646edcd300dd98a497df0b99736bc30358db59e4da663f511ed932dbc",
+      "result.json": "ce0f002f912fd3a9d0bb975c1fe555482add5ea8e7152c3618e89915dfaed139"
+    },
+    "integrity": {
+      "artifact_sha_matches": {
+        "per-instruction-metrics.json": true,
+        "predictions.json": true
+      },
+      "recomputed_minus_reported": {
+        "CLS": 0.0,
+        "SDTW": 0.0,
+        "action_steps": 0.0,
+        "lengths": 0.0,
+        "nDTW": -1.4210854715202004e-14,
+        "nav_error": 4.440892098500626e-16,
+        "oracle_error": -2.220446049250313e-16,
+        "oracle_sr": 0.0,
+        "spl": 0.0,
+        "sr": 0.0,
+        "steps": 0.0
+      },
+      "reported_metrics_match_recomputed": true,
+      "success_matches_nav_error_threshold": true,
+      "success_threshold_mismatch_ids": []
+    },
+    "recomputation_basis": "Means of saved per-instruction metrics; SR also checked against nav_error < 3m. Graph distances were not recomputed.",
+    "recomputed_metrics": {
+      "CLS": 77.4334817884353,
+      "SDTW": 70.12062584023185,
+      "action_steps": 5.074074074074074,
+      "lengths": 10.317590745657247,
+      "nDTW": 78.8219949687916,
+      "nav_error": 2.532664050268282,
+      "oracle_error": 1.522279900786647,
+      "oracle_sr": 84.41890166028098,
+      "spl": 73.19783165685298,
+      "sr": 77.73520647083866,
+      "steps": 5.439761600681141
+    },
+    "reported_metrics": {
+      "CLS": 77.4334817884353,
+      "SDTW": 70.12062584023185,
+      "action_steps": 5.074074074074074,
+      "lengths": 10.317590745657247,
+      "nDTW": 78.82199496879161,
+      "nav_error": 2.5326640502682816,
+      "oracle_error": 1.5222799007866472,
+      "oracle_sr": 84.41890166028098,
+      "spl": 73.19783165685298,
+      "sr": 77.73520647083866,
+      "steps": 5.439761600681141
+    },
+    "sr_from_nav_error": 77.73520647083865,
+    "success_count": 1826
+  },
+  "schema": "memoir-saved-navigation-audit-v1",
+  "val_seen": {
+    "coverage": {
+      "count_matches_expected": true,
+      "coverage_basis": "official tour IDs",
+      "expected_instructions": 1011,
+      "metric_rows": 1011,
+      "missing_official_ids": [],
+      "official_id_set_verified": true,
+      "prediction_and_metric_ids_equal": true,
+      "predictions": 1011,
+      "reported_runtime_count_matches": true,
+      "reported_runtime_instructions": 1011,
+      "unexpected_ids": [],
+      "unique_metric_ids": 1011,
+      "unique_prediction_ids": 1011,
+      "unique_scenes": 53
+    },
+    "directory": "val_seen",
+    "failure_count": 274,
+    "file_sha256": {
+      "per-instruction-metrics.json": "2a37742015f236659db8b7d608164e7dc1e9ffd6daab7f15aef563da17b47999",
+      "predictions.json": "232f88fefb0fc3c0f1a3b84e6eff8361eb42abdad9be99800c4e4b8aab4b7802",
+      "result.json": "3bc07076a98933e37b5c6f94a9fd7599347209925d9f76f724d9d972bfdfc088"
+    },
+    "integrity": {
+      "artifact_sha_matches": {
+        "per-instruction-metrics.json": true,
+        "predictions.json": true
+      },
+      "recomputed_minus_reported": {
+        "CLS": -1.4210854715202004e-14,
+        "SDTW": 0.0,
+        "action_steps": 0.0,
+        "lengths": 1.7763568394002505e-15,
+        "nDTW": 0.0,
+        "nav_error": 0.0,
+        "oracle_error": -2.220446049250313e-16,
+        "oracle_sr": 0.0,
+        "spl": 0.0,
+        "sr": 0.0,
+        "steps": 0.0
+      },
+      "reported_metrics_match_recomputed": true,
+      "success_matches_nav_error_threshold": true,
+      "success_threshold_mismatch_ids": []
+    },
+    "recomputation_basis": "Means of saved per-instruction metrics; SR also checked against nav_error < 3m. Graph distances were not recomputed.",
+    "recomputed_metrics": {
+      "CLS": 73.31378046758675,
+      "SDTW": 64.18883827666328,
+      "action_steps": 5.525222551928783,
+      "lengths": 12.142464764856973,
+      "nDTW": 74.11945652845044,
+      "nav_error": 2.934046082761421,
+      "oracle_error": 1.766114831404791,
+      "oracle_sr": 79.92087042532147,
+      "spl": 66.69260097808629,
+      "sr": 72.89812067260138,
+      "steps": 6.017804154302671
+    },
+    "reported_metrics": {
+      "CLS": 73.31378046758677,
+      "SDTW": 64.18883827666328,
+      "action_steps": 5.525222551928783,
+      "lengths": 12.142464764856971,
+      "nDTW": 74.11945652845044,
+      "nav_error": 2.934046082761421,
+      "oracle_error": 1.7661148314047912,
+      "oracle_sr": 79.92087042532147,
+      "spl": 66.69260097808629,
+      "sr": 72.89812067260138,
+      "steps": 6.017804154302671
+    },
+    "sr_from_nav_error": 72.89812067260138,
+    "success_count": 737
+  },
+  "val_unseen": {
+    "coverage": {
+      "count_matches_expected": true,
+      "coverage_basis": "official tour IDs",
+      "expected_instructions": 2349,
+      "metric_rows": 2349,
+      "missing_official_ids": [],
+      "official_id_set_verified": true,
+      "prediction_and_metric_ids_equal": true,
+      "predictions": 2349,
+      "reported_runtime_count_matches": true,
+      "reported_runtime_instructions": 2349,
+      "unexpected_ids": [],
+      "unique_metric_ids": 2349,
+      "unique_prediction_ids": 2349,
+      "unique_scenes": 11
+    },
+    "directory": "val_unseen",
+    "failure_count": 523,
+    "file_sha256": {
+      "per-instruction-metrics.json": "1afffb168a834c80142a92ba49a88b5b8a2ca7e96b82d3f0dc49130e277895b3",
+      "predictions.json": "3e3ceff646edcd300dd98a497df0b99736bc30358db59e4da663f511ed932dbc",
+      "result.json": "7ef55538dfe42979599e1ed9b07c91fac828c6627630a67e574ebf26bb4ef020"
+    },
+    "integrity": {
+      "artifact_sha_matches": {
+        "per-instruction-metrics.json": true,
+        "predictions.json": true
+      },
+      "recomputed_minus_reported": {
+        "CLS": 0.0,
+        "SDTW": 0.0,
+        "action_steps": 0.0,
+        "lengths": 0.0,
+        "nDTW": -1.4210854715202004e-14,
+        "nav_error": 4.440892098500626e-16,
+        "oracle_error": -2.220446049250313e-16,
+        "oracle_sr": 0.0,
+        "spl": 0.0,
+        "sr": 0.0,
+        "steps": 0.0
+      },
+      "reported_metrics_match_recomputed": true,
+      "success_matches_nav_error_threshold": true,
+      "success_threshold_mismatch_ids": []
+    },
+    "recomputation_basis": "Means of saved per-instruction metrics; SR also checked against nav_error < 3m. Graph distances were not recomputed.",
+    "recomputed_metrics": {
+      "CLS": 77.4334817884353,
+      "SDTW": 70.12062584023185,
+      "action_steps": 5.074074074074074,
+      "lengths": 10.317590745657247,
+      "nDTW": 78.8219949687916,
+      "nav_error": 2.532664050268282,
+      "oracle_error": 1.522279900786647,
+      "oracle_sr": 84.41890166028098,
+      "spl": 73.19783165685298,
+      "sr": 77.73520647083866,
+      "steps": 5.439761600681141
+    },
+    "reported_metrics": {
+      "CLS": 77.4334817884353,
+      "SDTW": 70.12062584023185,
+      "action_steps": 5.074074074074074,
+      "lengths": 10.317590745657247,
+      "nDTW": 78.82199496879161,
+      "nav_error": 2.5326640502682816,
+      "oracle_error": 1.5222799007866472,
+      "oracle_sr": 84.41890166028098,
+      "spl": 73.19783165685298,
+      "sr": 77.73520647083866,
+      "steps": 5.439761600681141
+    },
+    "sr_from_nav_error": 77.73520647083865,
+    "success_count": 1826
+  },
+  "val_unseen_vs_reference": {
+    "direction": "retest minus previous step3000",
+    "files_byte_identical": {
+      "per-instruction-metrics.json": true,
+      "predictions.json": true,
+      "result.json": false
+    },
+    "full_predictions_equal_after_id_alignment": true,
+    "full_trajectories_equal_after_id_alignment": true,
+    "metric_list_order_equal": true,
+    "newly_failed_ids": [],
+    "newly_successful_ids": [],
+    "only_in_reference": [],
+    "only_in_retest": [],
+    "per_instruction_navigation": {
+      "CLS": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "SDTW": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "action_steps": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "lengths": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "nDTW": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "nav_error": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "oracle_error": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "oracle_sr": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "spl": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "sr": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0.0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      },
+      "steps": {
+        "above_tolerance_count": 0,
+        "exact_changed_count": 0,
+        "max_abs_delta": 0,
+        "units": "per-instruction native units; SR/SPL/etc fractions, not percentage points"
+      }
+    },
+    "per_instruction_navigation_exact_equal": true,
+    "prediction_list_order_equal": true,
+    "reported_navigation_delta": {
+      "CLS": 0.0,
+      "SDTW": 0.0,
+      "action_steps": 0.0,
+      "lengths": 0.0,
+      "nDTW": 0.0,
+      "nav_error": 0.0,
+      "oracle_error": 0.0,
+      "oracle_sr": 0.0,
+      "spl": 0.0,
+      "sr": 0.0,
+      "steps": 0.0
+    },
+    "reported_navigation_equal_within_tolerance": true,
+    "reported_navigation_exact_equal": true,
+    "same_id_set": true,
+    "shared_ids": 2349,
+    "success_changed_ids": [],
+    "success_identical_count": 2349,
+    "trajectories_identical_count": 2349,
+    "trajectory_changed_ids": []
+  }
+}
