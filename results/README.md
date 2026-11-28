@@ -8,9 +8,9 @@
 
 ![Memoir 世界模型在 Val Seen 和 Val Unseen 上的导航结果对比](20261124-world-model-comparison/table-ii.png)
 
-表中加入了使用作者 IR2R 导航策略的 Loop 纯预训练模型（第 3,000 步）。粗体标出五组实验中各列按未舍入数值比较的最优结果。
+两行 2×512 Mamba-2 共用第 1,000 步预训练检查点。纯预训练行搭配作者发布的 IR2R 策略，检索上限为 10。后训练行采用第 15,001 步的 IR2R 策略，检索上限为 20。粗体标出六组实验中各列按未舍入数值比较的最优结果。[2×512 纯预训练评测报告](20261129-author-policy-pretrain-2x512/README.md)
 
-[原尺寸 PNG（2928 × 1239）](20261124-world-model-comparison/table-ii.png) · [矢量 PDF](20261124-world-model-comparison/table-ii.pdf) · [Markdown 表格](20261124-world-model-comparison/table-ii.md)
+[原尺寸 PNG（3054 × 1460）](20261124-world-model-comparison/table-ii.png) · [矢量 PDF](20261124-world-model-comparison/table-ii.pdf) · [Markdown 表格](20261124-world-model-comparison/table-ii.md)
 
 ## 混合世界模型预训练第 5,000 步
 

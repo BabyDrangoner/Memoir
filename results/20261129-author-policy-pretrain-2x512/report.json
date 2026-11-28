@@ -1,0 +1,101 @@
+{
+  "author_model_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+  "composition_receipt_sha256": "46d0fd37e370e4e9dfdb3e1c220b7b6de039f92b3ec99536e5b51a7f31d7d4c5",
+  "exposure": "Replacement world model trained on train_fit, selected by train_dev pretraining loss. Fixed published navigation policy has prior full-train exposure.",
+  "method": "memoir-author-ir2r-pretrain-mamba2-2x512-p10-h5",
+  "metric_audit_passed": true,
+  "metric_audit_sha256": "ea1431440cbf9c7f43cc42286b7daee6ce02a2dd5383bb47a5b58ebca034c224",
+  "model_sha256": "d03fcadfb5b6e550692a3e060e090626664447569004d4333042127c82bd322f",
+  "pretrain_dev_loss": 2.8700968642348688,
+  "settings": {
+    "batch_size": 4,
+    "horizon": 5,
+    "retrieval_cap": 10,
+    "seed": 0
+  },
+  "source_commit": "9098e42f6b1fb26bfc5809e265c7ebd2a86dced3",
+  "splits": {
+    "val_seen": {
+      "access_id": "M51220261129-S01",
+      "coverage": {
+        "annotations": 1021,
+        "excluded_annotation_ids": [
+          "2737_0",
+          "2737_1",
+          "2737_2",
+          "3016_0",
+          "3016_1",
+          "3016_2",
+          "6047_0",
+          "6047_1",
+          "6047_2",
+          "757_3"
+        ],
+        "predictions": 1011,
+        "scenes": 53,
+        "tours": 159,
+        "unique_ids": 1011
+      },
+      "metrics": {
+        "CLS": 73.38409596600492,
+        "SDTW": 64.46993615131478,
+        "action_steps": 5.530168150346192,
+        "lengths": 12.131408113810187,
+        "nDTW": 74.06009139001432,
+        "nav_error": 2.954670120522375,
+        "oracle_error": 1.774751230664931,
+        "oracle_sr": 80.01978239366963,
+        "spl": 67.11985481650139,
+        "sr": 72.99703264094956,
+        "steps": 6.016815034619189,
+        "t-nDTW": 61.8375880189452,
+        "t-spl": 60.9910837836597,
+        "t-sr": 69.88493617638584
+      },
+      "resources": {
+        "elapsed_seconds": 254.46616804297082,
+        "peak_gpu_allocated_gib": 1.0196547508239746,
+        "peak_gpu_reserved_gib": 1.220703125,
+        "unique_predictions": 1011
+      },
+      "trajectory_file_sha256": "976c8e64d258e2bda59c0da9c5e08d9005ee83099945a4f00b044c2a0d377f61"
+    },
+    "val_unseen": {
+      "access_id": "M51220261129-U01",
+      "coverage": {
+        "annotations": 2349,
+        "excluded_annotation_ids": [],
+        "predictions": 2349,
+        "scenes": 11,
+        "tours": 33,
+        "unique_ids": 2349
+      },
+      "metrics": {
+        "CLS": 77.40674126563808,
+        "SDTW": 69.8360970316403,
+        "action_steps": 5.0540655598126865,
+        "lengths": 10.258729870943483,
+        "nDTW": 78.76344241312921,
+        "nav_error": 2.5990697723986713,
+        "oracle_error": 1.5495534229989585,
+        "oracle_sr": 84.07833120476799,
+        "spl": 72.69134036977319,
+        "sr": 77.05406555981268,
+        "steps": 5.413367390378885,
+        "t-nDTW": 66.20903624464414,
+        "t-spl": 67.171741413503,
+        "t-sr": 73.5898170665807
+      },
+      "resources": {
+        "elapsed_seconds": 601.0650563619565,
+        "peak_gpu_allocated_gib": 0.9917488098144531,
+        "peak_gpu_reserved_gib": 1.234375,
+        "unique_predictions": 2349
+      },
+      "trajectory_file_sha256": "ca5630371d6f7d59d137f024f35fa588e3399e09b340ba285a214bfc1cb09923"
+    }
+  },
+  "world_posttrain_updates": 0,
+  "world_pretrain_step": 1000,
+  "world_state_sha256": "444a2f5224bf0066bf8b032d0fd9e078df7514bd0404a2ee23258dc63def9a05"
+}
