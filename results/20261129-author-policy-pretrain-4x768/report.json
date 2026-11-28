@@ -1,0 +1,111 @@
+{
+  "author_model_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+  "composition_receipt_sha256": "df27512860b5b8ca038eece33d16f7e200d28fcc488468b99b9c3ecb88f6298a",
+  "exposure": "The world model used the full R2R and PREVALENT pretraining pools and a fixed final checkpoint. The author navigation policy and encoders are frozen.",
+  "method": "memoir-author-ir2r-pretrain-mamba2-4x768-p10-h5",
+  "metric_audit_passed": true,
+  "metric_audit_sha256": "c2e542e45757c00ab6a4ad6f4f2b3ae80a543a0590f53b567c64d1b5853bd000",
+  "model_sha256": "f058b8906e73b3b06769728de1c5d81f555b6b5d2c6185fda26199384a3e7118",
+  "pretraining_final_model_sha256": "a823a12fa7c4202d80f0a3ec355bcd6f693beacb7c0a1a576fab907575a1a2e1",
+  "pretraining_source_commit": "d04b4b419dbb82e242e2d28bf3638314998d5da2",
+  "selection": "Fixed final pretraining step 5,000, as recorded in the handoff consumed by the 4 × 768 IR2R training run.",
+  "settings": {
+    "batch_size": 4,
+    "horizon": 5,
+    "retrieval_cap": 10,
+    "seed": 0
+  },
+  "source_commit": "9098e42f6b1fb26bfc5809e265c7ebd2a86dced3",
+  "splits": {
+    "val_seen": {
+      "access_id": "M76820261129-S01",
+      "coverage": {
+        "annotations": 1021,
+        "excluded_annotation_ids": [
+          "2737_0",
+          "2737_1",
+          "2737_2",
+          "3016_0",
+          "3016_1",
+          "3016_2",
+          "6047_0",
+          "6047_1",
+          "6047_2",
+          "757_3"
+        ],
+        "predictions": 1011,
+        "scenes": 53,
+        "tours": 159,
+        "unique_ids": 1011
+      },
+      "metrics": {
+        "CLS": 73.2037254001961,
+        "SDTW": 64.2930572170719,
+        "action_steps": 5.537091988130563,
+        "lengths": 12.140995085363,
+        "nDTW": 73.9588121302018,
+        "nav_error": 2.9678596140731925,
+        "oracle_error": 1.7740017568779,
+        "oracle_sr": 79.72304648862513,
+        "spl": 66.83610301653916,
+        "sr": 72.99703264094956,
+        "steps": 6.015825914935707,
+        "t-nDTW": 61.88040172215955,
+        "t-spl": 60.948393463073266,
+        "t-sr": 70.30439823175298
+      },
+      "resources": {
+        "elapsed_seconds": 242.29666973499116,
+        "peak_gpu_allocated_gib": 1.0639796257019043,
+        "peak_gpu_reserved_gib": 1.296875,
+        "unique_predictions": 1011
+      },
+      "trajectory_file_sha256": "7ea4f3aa14d7789fae9ad7bd46f8c217a5e1f78657957c58d98ad4db0e37bae2"
+    },
+    "val_unseen": {
+      "access_id": "M76820261129-U01",
+      "coverage": {
+        "annotations": 2349,
+        "excluded_annotation_ids": [],
+        "predictions": 2349,
+        "scenes": 11,
+        "tours": 33,
+        "unique_ids": 2349
+      },
+      "metrics": {
+        "CLS": 77.4470531545128,
+        "SDTW": 69.90201067281721,
+        "action_steps": 5.042997020008515,
+        "lengths": 10.20318724570034,
+        "nDTW": 78.79049393683711,
+        "nav_error": 2.5714376330129736,
+        "oracle_error": 1.5609530761505357,
+        "oracle_sr": 83.737760749255,
+        "spl": 72.90321968784284,
+        "sr": 77.18177948063006,
+        "steps": 5.378884631758195,
+        "t-nDTW": 66.20684149298721,
+        "t-spl": 67.70884794878324,
+        "t-sr": 73.90711505074677
+      },
+      "resources": {
+        "elapsed_seconds": 672.1037619879935,
+        "peak_gpu_allocated_gib": 1.0383777618408203,
+        "peak_gpu_reserved_gib": 1.310546875,
+        "unique_predictions": 2349
+      },
+      "trajectory_file_sha256": "cf70153de1afed16e2354a1acbba82652f13c496cdfe9600d93c528d81c5f713"
+    }
+  },
+  "tensor_counts": {
+    "navigation_policy": 552,
+    "random_or_missing": 0,
+    "total": 638,
+    "world_model": 86,
+    "world_model_frozen_buffers": 0
+  },
+  "world_posttrain_updates": 0,
+  "world_pretrain_step": 5000,
+  "world_state_sha256": "c2f5ba5d91b3fbb47f00735216eb736b8671778ed1a2bce6340dcf0199b57e7b",
+  "world_tensors_sha256": "8cd982349df4fc1fb1963cd1e4d932a5ec2dfa7b61e267ec807297328e5d9ba6"
+}
