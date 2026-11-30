@@ -1,0 +1,626 @@
+{
+  "caption": "IR2R navigation performance with persistent memory and retrieval",
+  "decimals": 2,
+  "notes": [
+    "Memoir (GR-DUET) gives the three-run results from Table II of Memoir v2. Bold marks the best unrounded value in each column across our seven experiments.",
+    "TL and NE are in meters. Other metrics use a 0–100 scale. Our values are mean ± sample standard deviation (n = 3) over evaluation seeds 0, 1 and 2 for each fixed checkpoint. Batch size is 4 with 1,011 seen and 2,349 unseen instructions per seed.",
+    "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. All other experiments use P = 10.",
+    "The 2 × 512 pair shares pretraining step 1,000, selected by world-model loss on train_dev. The 4 × 768 pair shares the final pretraining checkpoint at step 5,000.",
+    "The IR2R post-training checkpoints are step 15,001 for 2 × 512, step 10,103 for 4 × 768 and step 5,079 for Hybrid. The 4 × 768 model used all training tours. The other two used train_fit.",
+    "All four pretrain-only rows use the author’s IR2R policy and encoders with five imagination steps. Hybrid uses pretraining step 5,000. Loop uses step 3,000, selected by val_unseen SR across five checkpoints.",
+    "Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Loop applies the shared attention layer twice (R = 2)."
+  ],
+  "rows": [
+    {
+      "method": "Memoir (GR-DUET)",
+      "seen": [
+        {
+          "value": "11.8",
+          "std": "0.4"
+        },
+        {
+          "value": "3.0",
+          "std": "0.0"
+        },
+        {
+          "value": "74.1",
+          "std": "0.3"
+        },
+        {
+          "value": "72.2",
+          "std": "0.2"
+        },
+        {
+          "value": "66.7",
+          "std": "0.5"
+        },
+        {
+          "value": "61.9",
+          "std": "0.3"
+        }
+      ],
+      "unseen": [
+        {
+          "value": "10.2",
+          "std": "0.2"
+        },
+        {
+          "value": "2.5",
+          "std": "0.0"
+        },
+        {
+          "value": "79.2",
+          "std": "0.2"
+        },
+        {
+          "value": "77.6",
+          "std": "0.5"
+        },
+        {
+          "value": "73.3",
+          "std": "0.1"
+        },
+        {
+          "value": "66.9",
+          "std": "0.7"
+        }
+      ],
+      "highlight": false
+    },
+    {
+      "method": "Memoir + Mamba-2 (2 × 512)\n(IR2R post-training, P = 20)",
+      "seen": [
+        {
+          "value": 11.424836732650236,
+          "std": 0.019009781465728487,
+          "bold": true
+        },
+        {
+          "value": 3.5014395762043757,
+          "std": 0.020029316539213565,
+          "bold": false
+        },
+        {
+          "value": 72.06050067514327,
+          "std": 0.07891589796942661,
+          "bold": false
+        },
+        {
+          "value": 68.018463567425,
+          "std": 0.20590168145065246,
+          "bold": false
+        },
+        {
+          "value": 63.04801453486647,
+          "std": 0.2011067676222749,
+          "bold": false
+        },
+        {
+          "value": 60.29242740534382,
+          "std": 0.05228045698871165,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.428042974309227,
+          "std": 0.0330089302580234,
+          "bold": false
+        },
+        {
+          "value": 2.713722578166367,
+          "std": 0.008939483421188036,
+          "bold": false
+        },
+        {
+          "value": 77.63389311280667,
+          "std": 0.05220050212092102,
+          "bold": false
+        },
+        {
+          "value": 75.26607066836951,
+          "std": 0.11263309114791396,
+          "bold": false
+        },
+        {
+          "value": 70.73180078861851,
+          "std": 0.07120699923261166,
+          "bold": false
+        },
+        {
+          "value": 65.13923614369301,
+          "std": 0.07505952257593375,
+          "bold": false
+        }
+      ],
+      "highlight": false,
+      "group_before": true
+    },
+    {
+      "method": "Memoir + Mamba-2 (2 × 512)\n(pretrain-only WM, author policy, P = 10)",
+      "highlight": false,
+      "group_before": false,
+      "seen": [
+        {
+          "value": 12.126821914091964,
+          "std": 0.004037091832753338,
+          "bold": false
+        },
+        {
+          "value": 2.9410829116847874,
+          "std": 0.017311488685023448,
+          "bold": false
+        },
+        {
+          "value": 74.17392460279092,
+          "std": 0.11523370481777208,
+          "bold": true
+        },
+        {
+          "value": 73.1948565776459,
+          "std": 0.1978239366963379,
+          "bold": true
+        },
+        {
+          "value": 67.22739339848893,
+          "std": 0.1475051253408021,
+          "bold": true
+        },
+        {
+          "value": 61.967557351525514,
+          "std": 0.11690191798125939,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.284228233568413,
+          "std": 0.022792280045097382,
+          "bold": false
+        },
+        {
+          "value": 2.5973912094268083,
+          "std": 0.019090110631899266,
+          "bold": false
+        },
+        {
+          "value": 78.65362204230722,
+          "std": 0.10650841499931801,
+          "bold": false
+        },
+        {
+          "value": 76.96892294593444,
+          "std": 0.18556402484209156,
+          "bold": false
+        },
+        {
+          "value": 72.60048441753358,
+          "std": 0.11736537103700807,
+          "bold": false
+        },
+        {
+          "value": 65.92236501966784,
+          "std": 0.3035513153228315,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "method": "Memoir + Mamba-2 (4 × 768)\n(IR2R post-training, P = 10)",
+      "seen": [
+        {
+          "value": 11.903752191981502,
+          "std": 0.06358201850053688,
+          "bold": false
+        },
+        {
+          "value": 3.184599486269942,
+          "std": 0.01884508637601439,
+          "bold": false
+        },
+        {
+          "value": 72.89960352574025,
+          "std": 0.14438289281071237,
+          "bold": false
+        },
+        {
+          "value": 69.66699637322783,
+          "std": 0.11421370310379038,
+          "bold": false
+        },
+        {
+          "value": 64.51975736795993,
+          "std": 0.05934188345364824,
+          "bold": false
+        },
+        {
+          "value": 60.05975939813418,
+          "std": 0.12753911299811244,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.725629633683342,
+          "std": 0.009100181652349461,
+          "bold": false
+        },
+        {
+          "value": 2.6857962305404155,
+          "std": 0.015322536667288585,
+          "bold": false
+        },
+        {
+          "value": 77.36843197047199,
+          "std": 0.11130233168480548,
+          "bold": false
+        },
+        {
+          "value": 75.7201646090535,
+          "std": 0.024578555521048984,
+          "bold": false
+        },
+        {
+          "value": 70.48804408217815,
+          "std": 0.12314366802297731,
+          "bold": false
+        },
+        {
+          "value": 63.500257047966635,
+          "std": 0.17171669494712768,
+          "bold": false
+        }
+      ],
+      "highlight": false,
+      "group_before": false
+    },
+    {
+      "method": "Memoir + Mamba-2 (4 × 768)\n(pretrain-only WM, author policy, P = 10)",
+      "highlight": false,
+      "group_before": false,
+      "seen": [
+        {
+          "value": 12.105928329457688,
+          "std": 0.03315887869649917,
+          "bold": false
+        },
+        {
+          "value": 2.9690665474780418,
+          "std": 0.0024958250390152365,
+          "bold": false
+        },
+        {
+          "value": 74.04013336672865,
+          "std": 0.07301799846280174,
+          "bold": false
+        },
+        {
+          "value": 72.99703264094956,
+          "std": 0.0,
+          "bold": false
+        },
+        {
+          "value": 66.90632321068647,
+          "std": 0.08027626890400011,
+          "bold": false
+        },
+        {
+          "value": 61.87773834013436,
+          "std": 0.009733413568446744,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.256112698959718,
+          "std": 0.05014475916088865,
+          "bold": true
+        },
+        {
+          "value": 2.5767287145006104,
+          "std": 0.010063519348169164,
+          "bold": false
+        },
+        {
+          "value": 78.70469839530175,
+          "std": 0.08840996093665017,
+          "bold": false
+        },
+        {
+          "value": 77.22435078756918,
+          "std": 0.11263309114791933,
+          "bold": false
+        },
+        {
+          "value": 72.84510149327043,
+          "std": 0.14393588531819598,
+          "bold": false
+        },
+        {
+          "value": 65.83753135267655,
+          "std": 0.3213137234468259,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "method": "Memoir + Hybrid\n(3 Mamba-2 + 1 Attention, 768)",
+      "seen": [
+        {
+          "value": 12.339801758715815,
+          "std": 0.024904526139513623,
+          "bold": false
+        },
+        {
+          "value": 3.288349324306826,
+          "std": 0.02729415380565182,
+          "bold": false
+        },
+        {
+          "value": 71.8741986552,
+          "std": 0.11002540133470455,
+          "bold": false
+        },
+        {
+          "value": 70.19452687108473,
+          "std": 0.20590168145066043,
+          "bold": false
+        },
+        {
+          "value": 64.12500746062587,
+          "std": 0.1186840269380656,
+          "bold": false
+        },
+        {
+          "value": 58.37324222792708,
+          "std": 0.1326185242557771,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 11.322939964023456,
+          "std": 0.03846536968446548,
+          "bold": false
+        },
+        {
+          "value": 2.7089567745176155,
+          "std": 0.03996448378335589,
+          "bold": false
+        },
+        {
+          "value": 76.35137961129828,
+          "std": 0.24115906742713794,
+          "bold": false
+        },
+        {
+          "value": 75.25188023272314,
+          "std": 0.28345373003317564,
+          "bold": false
+        },
+        {
+          "value": 69.78862994182879,
+          "std": 0.21730866873203675,
+          "bold": false
+        },
+        {
+          "value": 61.22770572225386,
+          "std": 0.5909254284816683,
+          "bold": false
+        }
+      ],
+      "highlight": false,
+      "group_before": false
+    },
+    {
+      "method": "Memoir + Hybrid\n(pretrain-only WM, author policy)",
+      "seen": [
+        {
+          "value": 12.173669946942844,
+          "std": 0.02700898977118355,
+          "bold": false
+        },
+        {
+          "value": 2.938928357695559,
+          "std": 0.01642296283876254,
+          "bold": true
+        },
+        {
+          "value": 74.0696919818418,
+          "std": 0.04099357439419479,
+          "bold": false
+        },
+        {
+          "value": 73.03000329706562,
+          "std": 0.11421370310379038,
+          "bold": false
+        },
+        {
+          "value": 66.86239687540585,
+          "std": 0.006376667975902661,
+          "bold": false
+        },
+        {
+          "value": 62.00859583534889,
+          "std": 0.04319737098470939,
+          "bold": true
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.276642222013342,
+          "std": 0.03170756412552155,
+          "bold": false
+        },
+        {
+          "value": 2.5920258156508353,
+          "std": 0.020719022007507373,
+          "bold": false
+        },
+        {
+          "value": 78.61784190804575,
+          "std": 0.19485073072395814,
+          "bold": false
+        },
+        {
+          "value": 77.13920817369093,
+          "std": 0.22526618229583867,
+          "bold": false
+        },
+        {
+          "value": 72.7172243263981,
+          "std": 0.20543031684519372,
+          "bold": false
+        },
+        {
+          "value": 65.78784269089526,
+          "std": 0.1949464556788973,
+          "bold": false
+        }
+      ],
+      "highlight": false,
+      "group_before": false
+    },
+    {
+      "method": "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)",
+      "highlight": false,
+      "group_before": false,
+      "seen": [
+        {
+          "value": 12.153137465291906,
+          "std": 0.01256613126621189,
+          "bold": false
+        },
+        {
+          "value": 2.950004464391701,
+          "std": 0.020557208569325674,
+          "bold": false
+        },
+        {
+          "value": 74.05183419804631,
+          "std": 0.06201580249277536,
+          "bold": false
+        },
+        {
+          "value": 72.96406198483349,
+          "std": 0.11421370310379038,
+          "bold": false
+        },
+        {
+          "value": 66.7949579720098,
+          "std": 0.18966362795129774,
+          "bold": false
+        },
+        {
+          "value": 61.908288788199904,
+          "std": 0.1349736167498001,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.285998016415087,
+          "std": 0.03913504110352973,
+          "bold": false
+        },
+        {
+          "value": 2.5570061417201657,
+          "std": 0.022306424333781338,
+          "bold": true
+        },
+        {
+          "value": 78.75601591856298,
+          "std": 0.06669716690702963,
+          "bold": true
+        },
+        {
+          "value": 77.3236838370938,
+          "std": 0.3620647317205404,
+          "bold": true
+        },
+        {
+          "value": 72.92307824511226,
+          "std": 0.2548744389221653,
+          "bold": true
+        },
+        {
+          "value": 65.96184562952597,
+          "std": 0.24031594538912374,
+          "bold": true
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "paper": "https://arxiv.org/html/2510.08553v2#S5.T2",
+    "experiments": {
+      "Memoir + Mamba-2 (2 × 512)\n(IR2R post-training, P = 20)": "results/memoir/20261118-drama-colab-validation/summary.json",
+      "Memoir + Mamba-2 (2 × 512)\n(pretrain-only WM, author policy, P = 10)": "results/memoir/20261129-author-policy-pretrain-2x512/report.json",
+      "Memoir + Mamba-2 (4 × 768)\n(IR2R post-training, P = 10)": "outputs/memoir-4060-final-ir2r-10103/results-seed0/summary.json",
+      "Memoir + Mamba-2 (4 × 768)\n(pretrain-only WM, author policy, P = 10)": "results/memoir/20261129-author-policy-pretrain-4x768/report.json",
+      "Memoir + Hybrid\n(3 Mamba-2 + 1 Attention, 768)": "outputs/memoir-4060-hybrid-5079-20261123/step5079/results-seed0/summary.json",
+      "Memoir + Hybrid\n(pretrain-only WM, author policy)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
+      "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)": "results/memoir/20261129-loop-best3000-validation/README.md"
+    }
+  },
+  "addition_provenance": {
+    "date": "2026-11-25",
+    "access_id": "V0024",
+    "report_sha256": "5c4653a81e47256414f851236afa553d39b14e227c180cf770bd062a5b8f7c80",
+    "composite_model_sha256": "09b036200f63860cf0201ae07e76d5d338fd83a0a1f562b4f1f90a49c69c21d1",
+    "world_model_pretrain_step": 5000,
+    "world_model_posttrain_updates": 0
+  },
+  "loop_addition_provenance": {
+    "step": 3000,
+    "composite_tensor_state_sha256": "407d4ddb2fed34eb2166417313961530df9e9174ce21fac53df2960f25ab4313",
+    "tour_metric": "symmetric1 DTW with episode-aligned tour boundaries, action-segment heads and graph distances; tour score weighted by instruction count",
+    "splits": {
+      "val_seen": {
+        "episodes": 1011,
+        "tours": 159,
+        "t-nDTW": 62.04531922121812,
+        "predictions_sha256": "232f88fefb0fc3c0f1a3b84e6eff8361eb42abdad9be99800c4e4b8aab4b7802",
+        "result_sha256": "3bc07076a98933e37b5c6f94a9fd7599347209925d9f76f724d9d972bfdfc088"
+      },
+      "val_unseen": {
+        "episodes": 2349,
+        "tours": 33,
+        "t-nDTW": 66.01089453996585,
+        "predictions_sha256": "3e3ceff646edcd300dd98a497df0b99736bc30358db59e4da663f511ed932dbc",
+        "result_sha256": "7ef55538dfe42979599e1ed9b07c91fac828c6627630a67e574ebf26bb4ef020"
+      }
+    }
+  },
+  "mamba2_2x512_pretrain_provenance": {
+    "world_pretrain_step": 1000,
+    "world_posttrain_updates": 0,
+    "pretrain_dev_loss": 2.8700968642348688,
+    "world_state_sha256": "444a2f5224bf0066bf8b032d0fd9e078df7514bd0404a2ee23258dc63def9a05",
+    "author_model_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+    "model_sha256": "d03fcadfb5b6e550692a3e060e090626664447569004d4333042127c82bd322f",
+    "settings": {
+      "batch_size": 4,
+      "horizon": 5,
+      "retrieval_cap": 10,
+      "seed": 0
+    },
+    "metric_audit_sha256": "ea1431440cbf9c7f43cc42286b7daee6ce02a2dd5383bb47a5b58ebca034c224",
+    "report_sha256": "6b25816cefc86ba99440a2b189d2f29d28f3784dfc6458fe1bf59cfbe94307c3"
+  },
+  "mamba2_4x768_pretrain_provenance": {
+    "report_sha256": "1c63cd94874fa5420aa886099181f8434ca4a1c9b139db6aceb069989952a775",
+    "metric_audit_sha256": "c2e542e45757c00ab6a4ad6f4f2b3ae80a543a0590f53b567c64d1b5853bd000",
+    "world_pretrain_step": 5000,
+    "world_posttrain_updates": 0,
+    "pure_pretrain_model_sha256": "a823a12fa7c4202d80f0a3ec355bcd6f693beacb7c0a1a576fab907575a1a2e1",
+    "model_sha256": "f058b8906e73b3b06769728de1c5d81f555b6b5d2c6185fda26199384a3e7118",
+    "author_model_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+    "settings": {
+      "batch_size": 4,
+      "horizon": 5,
+      "retrieval_cap": 10,
+      "seed": 0
+    }
+  }
+}
