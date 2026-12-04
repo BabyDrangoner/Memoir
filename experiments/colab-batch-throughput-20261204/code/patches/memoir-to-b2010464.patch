@@ -1,0 +1,1375 @@
+diff --git a/scripts/colab_full_pretrain.py b/scripts/colab_full_pretrain.py
+index 613eb352010f89f70f1dd3af534542ab88341dc6..07b73d89ebfcf9d015c11e1d74272a77538e9477 100644
+--- a/scripts/colab_full_pretrain.py
++++ b/scripts/colab_full_pretrain.py
+@@ -24,0 +25 @@ from drama_mount_guard import STORAGE_BACKENDS, checkpoint_mount_contract
++import loop_pretrain_migration as migration
+@@ -348,0 +350,4 @@ def run(a):
++    if a.migrate_parent and (a.require_resume or not a.migration_plan):
++        raise ValueError("Parent migration requires its explicit plan and a fresh child run")
++    if a.migration_plan and not (a.migrate_parent or a.require_resume):
++        raise ValueError("A migration plan requires parent import or strict child resume")
+@@ -375,0 +381,5 @@ def run(a):
++        prior_identity = json.loads((backup / "identity.json").read_text()) if a.require_resume else None
++        plan = migration.read_plan(a.migration_plan) if a.migrate_parent else None
++        parent = migration.load_parent(a.migrate_parent, plan) if a.migrate_parent else None
++        if parent and parent["identity"]["contract"]["config"] != cfg:
++            raise RuntimeError("Migration must preserve the complete parent training configuration")
+@@ -388,0 +399,12 @@ def run(a):
++        state = None
++        # Restore frozen tensors before fingerprinting. A cross-runtime model
++        # constructor must never reseed/replace the parent's frozen navigation base.
++        if a.require_resume:
++            digest = mirror_base(stage, backup, frozen_names, model, store, True)
++            state, _, checkpoint = store.restore()
++            if state["identity_sha256"] != pre.json_sha(prior_identity) or state["step"] != checkpoint["step"]:
++                raise RuntimeError("Training snapshot identity or step mismatch")
++            restore_weights(model, trainable, state, stage / "frozen-base.pt")
++        elif parent:
++            state = parent["state"]
++            restore_weights(model, trainable, state, parent["frozen_path"])
+@@ -395 +417,10 @@ def run(a):
+-        digest = mirror_base(stage, backup, frozen_names, model, store, a.require_resume)
++        if parent:
++            run_contract["migration"] = migration.migration_lineage(
++                parent, run_contract, plan, migration.accelerator_identity())
++            digest = migration.copy_parent_base(parent, stage, backup, store)
++        elif a.require_resume:
++            lineage = migration.resume_lineage(prior_identity, a.migration_plan)
++            if lineage is not None:
++                run_contract["migration"] = lineage
++        else:
++            digest = mirror_base(stage, backup, frozen_names, model, store, False)
+@@ -409,5 +440 @@ def run(a):
+-        if a.require_resume:
+-            state, _, checkpoint = store.restore()
+-            if state["identity_sha256"] != identity_sha or state["step"] != checkpoint["step"]:
+-                raise RuntimeError("Training snapshot identity or step mismatch")
+-            restore_weights(model, trainable, state, stage / "frozen-base.pt")
++        if state is not None:
+@@ -418,0 +446,8 @@ def run(a):
++            if parent:
++                migration.validate_restored_state(model, trainable, optimizer, sampler, state)
++                # The child's first durable snapshot must carry the parent's RNG,
++                # not RNG consumed while constructing its model or loading assets.
++                pre.set_rng(restored_rng)
++                print("PRETRAIN_MIGRATED", json.dumps(dict(step=step, identity_sha256=identity_sha,
++                      parent=plan["parent"], experiment=plan["experiment"], training_state_preserved=True)), flush=True)
++                del parent
+@@ -480 +515 @@ def run(a):
+-                    if step == 0 or (a.require_resume and step == state_restored_step):
++                    if step == 0 or ((a.require_resume or a.migrate_parent) and step == state_restored_step):
+@@ -509,0 +545,4 @@ if __name__ == "__main__":
++    p.add_argument("--migrate-parent", type=Path,
++                   help="Verified parent export root, imported once into a fresh child experiment")
++    p.add_argument("--migration-plan", type=Path,
++                   help="Explicit checksum-bound cross-runtime migration/evaluation plan")
+diff --git a/scripts/colab_full_storage.py b/scripts/colab_full_storage.py
+index 809c6e81110643b8d8f8f5c4031f82725b8db309..9d959df1a20686e797b5ed3a2e5b375d20dda4c9 100644
+--- a/scripts/colab_full_storage.py
++++ b/scripts/colab_full_storage.py
+@@ -14,0 +15,11 @@ class FullStore(MountedCheckpointStore):
++        self.storage_guard = None
++        contract_path = os.environ.get("MEMOIR_STORAGE_CONTRACT")
++        if contract_path:
++            from wsl_storage_guard import load_guard
++            self.storage_guard = load_guard(contract_path)
++            declared = self.storage_guard.contract["paths"]
++            if (backend != "filesystem" or
++                    not local.is_relative_to(Path(declared["run_root"])) or
++                    not backup.is_relative_to(Path(declared["backup_root"]))):
++                raise RuntimeError("Checkpoint paths differ from selected WSL storage contract")
++            self.storage_guard()
+@@ -28,0 +40,2 @@ class FullStore(MountedCheckpointStore):
++            if self.storage_guard:
++                self.storage_guard()
+@@ -36,0 +50,5 @@ class FullStore(MountedCheckpointStore):
++        if self.storage_guard:
++            report = self.storage_guard()
++            reserve = self.storage_guard.contract["host_volume"]["min_free_gib"] * 2**30
++            if report["host_free_bytes"] < reserve + 2 * size:
++                raise RuntimeError("Windows host reserve would be exceeded by checkpoint pair")
+diff --git a/scripts/loop_pretrain_evaluate.py b/scripts/loop_pretrain_evaluate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd792eab5c3169c2f69dea6c6398e3a8cfa0510d
+--- /dev/null
++++ b/scripts/loop_pretrain_evaluate.py
+@@ -0,0 +1,441 @@
++#!/usr/bin/env python3
++"""One budgeted, zero-adaptation Loop-WM transplant into released author IR2R.
++
++The immutable started record consumes an access before validation begins. An
++interrupted access is never replayed. Both journal and full best training state
++are committed on the selected Linux mounts; there is no Mac-side dependency.
++"""
++import argparse
++import hashlib
++import json
++import math
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++
++REPO = Path(__file__).resolve().parents[1]
++WM_PREFIXES = ("lang_init.", "prior.", "posterior.", "to_vis_embed.", "to_reward.", "obs_transform.")
++SCHEMA = "memoir-loop-staged-evaluation-v1"
++STAGES = [1000, 2000, 3000, 4000, 5000]
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def sha(path):
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for block in iter(lambda: stream.read(8 * 1024**2), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def json_sha(value):
++    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++
++def json_bytes(value):
++    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
++
++
++def atomic_bytes(path, data):
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
++    with temporary.open("wb") as stream:
++        stream.write(data)
++        stream.flush()
++        os.fsync(stream.fileno())
++    os.replace(temporary, path)
++    fd = os.open(path.parent, os.O_RDONLY)
++    try:
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++
++
++class Journal:
++    """Immutable two-copy records, healing one missing copy without replay."""
++    def __init__(self, local, backup, guard):
++        self.roots = (Path(local), Path(backup))
++        self.guard = guard
++
++    def read(self, name):
++        self.guard()
++        copies = [(root / name).read_bytes() if (root / name).is_file() else None for root in self.roots]
++        available = [value for value in copies if value is not None]
++        if not available:
++            return None
++        require(all(value == available[0] for value in available), f"Journal copies disagree: {name}")
++        parsed = json.loads(available[0])
++        for root, value in zip(self.roots, copies):
++            if value is None:
++                self.guard()
++                atomic_bytes(root / name, available[0])
++        return parsed
++
++    def write_once(self, name, value):
++        previous = self.read(name)
++        if previous is not None:
++            require(previous == value, f"Immutable journal record already exists: {name}")
++            return previous
++        data = json_bytes(value)
++        # Backup is written first: losing the process between writes still consumes access.
++        for root in reversed(self.roots):
++            self.guard()
++            atomic_bytes(root / name, data)
++            require((root / name).read_bytes() == data, f"Journal read-back failed: {name}")
++        return value
++
++    def replace(self, name, value):
++        data = json_bytes(value)
++        for root in reversed(self.roots):
++            self.guard()
++            atomic_bytes(root / name, data)
++            require((root / name).read_bytes() == data, f"Reference read-back failed: {name}")
++
++
++def validate_protocol(protocol):
++    require(protocol["schema"] == SCHEMA, "Wrong evaluation protocol schema")
++    require(protocol["stages"] == STAGES, "Only the five registered 1000-step accesses are allowed")
++    evaluation = protocol["evaluation"]
++    expected = dict(split="val_unseen", expected_instructions=2349, expected_scenes=11,
++                    expected_tours=33, horizon=5, max_pairs=10, seed=0)
++    require(all(evaluation.get(key) == value for key, value in expected.items()), "Evaluation protocol differs")
++    require(type(evaluation["batch_size"]) is int and evaluation["batch_size"] in (1, 2, 4), "Unsupported fixed batch")
++    require(protocol["authorization"]["max_full_val_unseen"] == 5 and protocol["authorization"]["id"], "Missing five-access authorization")
++    require(protocol["author_checkpoint"]["epoch"] == 9501, "Released author policy must be epoch9501")
++    require(protocol["min_free_gib"] >= 4, "Production free-space reserve must be at least4GiB")
++    require(protocol["assets"], "Evaluation assets must be SHA-bound")
++    for field in ("run_root", "backup_root", "asset_root", "config_path"):
++        require(Path(protocol[field]).is_absolute(), f"Use absolute {field}")
++    require(Path(protocol["run_root"]).resolve() != Path(protocol["backup_root"]).resolve(), "Backup must be distinct")
++    return protocol
++
++
++def load_protocol(path):
++    protocol = validate_protocol(json.loads(Path(path).read_text()))
++    require(sha(protocol["config_path"]) == protocol["config_sha256"], "Training config SHA mismatch")
++    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
++    require(revision == protocol["source_revision"], "Protocol source revision mismatch")
++    return protocol
++
++
++def storage(protocol):
++    from colab_full_storage import FullStore
++    store = FullStore(Path(protocol["run_root"]) / "pretrain/checkpoints",
++                      Path(protocol["backup_root"]) / "pretrain/checkpoints",
++                      backend="filesystem", min_free_gib=protocol["min_free_gib"], keep_last=1)
++    # Includes optional Windows backing-volume check supplied by the migration.
++    config = json.loads(Path(protocol["config_path"]).read_text())
++    from drama_mount_guard import backup_mount_identity, validate_backup_root
++    from drama_pretrain import space_guard
++    run_mount = backup_mount_identity(Path(protocol["run_root"]), backend="filesystem")
++    host = config.get("host_volume")
++    host_identity = backup_mount_identity(Path(host), backend="filesystem") if host else None
++    original_guard = store.backup_check
++
++    def guard():
++        original_guard()
++        validate_backup_root(Path(protocol["run_root"]), backend="filesystem", expected_identity=run_mount)
++        if host:
++            require(backup_mount_identity(Path(host), backend="filesystem") == host_identity, "Backing volume mount changed")
++            space_guard((Path(host),), protocol["min_free_gib"])
++    store.backup_check = guard
++    journal = Journal(Path(protocol["run_root"]) / "evaluation", Path(protocol["backup_root"]) / "evaluation", guard)
++    journal.write_once("protocol.json", protocol)
++    return store, journal
++
++
++def is_better(sr, best):
++    require(math.isfinite(float(sr)) and 0 <= sr <= 100, "Invalid SR")
++    return best is None or sr > best["metrics"]["sr"]
++
++
++def best_result(journal):
++    """Derive selection from immutable results; a torn pointer is repairable."""
++    best = None
++    for step in STAGES:
++        result = journal.read(f"step-{step:06d}/result.json")
++        if result and is_better(result["metrics"]["sr"], best):
++            best = result
++    if best is not None:
++        journal.replace("best.json", best)
++    return best
++
++
++def finalize_measurement(protocol, store, journal, step, measured, state=None, head=None):
++    """Commit selection without touching validation again after interruption."""
++    prefix = f"step-{step:06d}"
++    require(measured["protocol_sha256"] == json_sha(protocol) and measured["step"] == step,
++            "Measured result identity differs")
++    for name, expected in measured["artifacts"].items():
++        artifact = journal.read(f"{prefix}/{name}")
++        require(artifact is not None and hashlib.sha256(json_bytes(artifact)).hexdigest() == expected,
++                f"Measured artifact checksum mismatch: {name}")
++    previous = best_result(journal)
++    selected = is_better(measured["metrics"]["sr"], previous)
++    best_checkpoint = previous["checkpoint_id"] if previous else None
++    if selected:
++        if state is None:
++            state, head, current = store.restore()
++            require(state["step"] == step == current["step"], "Cannot recover selection after training moved past measured checkpoint")
++        # Original complete optimizer/scheduler/RNG state; no evaluation RNG is
++        # substituted. Normal checkpoint retention protects the new best.
++        best_checkpoint = store.save(state, head, step=step, is_best=True, metrics=measured["metrics"])
++    result = dict(measured, status="completed", selected_as_best=selected,
++                  checkpoint_id=best_checkpoint, completed_unix=time.time(),
++                  selection="highest full val_unseen SR; ties retain earlier step; validation selected, not blind test")
++    journal.write_once(f"{prefix}/result.json", result)
++    best_result(journal)
++    print("LOOP_EVAL_RESULT", json.dumps(result), flush=True)
++    return result
++
++
++def compose_state(author, trained, frozen, trainable_names, loop_iterations):
++    """Pure state composition: author non-WM and pretraining six WM modules."""
++    import torch
++    require(set(trained) == set(trainable_names), "Training-state parameter partition differs")
++    require(not (set(trained) & set(frozen)), "Trainable and frozen states overlap")
++    require(all(key.startswith(WM_PREFIXES) for key in trained), "A navigation/encoder weight was trained")
++    world = {**frozen, **trained}
++    old_nonworld = {key for key in author if not key.startswith(WM_PREFIXES)}
++    new_nonworld = {key for key in world if not key.startswith(WM_PREFIXES)}
++    require(old_nonworld == new_nonworld, "Author and Loop non-world state keys differ")
++    for key in old_nonworld:
++        require(author[key].shape == world[key].shape and author[key].dtype == world[key].dtype,
++                f"Author non-world tensor shape/dtype differs: {key}")
++    buffer = world.get("prior._loop_iterations")
++    require(buffer is not None and buffer.numel() == 1 and int(buffer.item()) == loop_iterations,
++            "Loop architecture buffer missing or incorrect")
++    merged = {key: value for key, value in author.items() if key in old_nonworld}
++    merged.update({key: value for key, value in world.items() if key.startswith(WM_PREFIXES)})
++    require(set(merged) == set(world), "Composite state does not cover the Loop architecture")
++    for key, value in merged.items():
++        require(torch.is_tensor(value) and torch.isfinite(value).all().item(), f"Nonfinite/non-tensor state: {key}")
++    return merged, dict(author_nonworld_tensors=len(old_nonworld), pretrained_world_tensors=len(merged)-len(old_nonworld),
++                        trained_world_tensors=len(trained), loop_iterations=loop_iterations,
++                        policy_and_encoders="author IR2R epoch9501, bit-identical donor tensors",
++                        adaptation="none; pure-pretraining WM transplant; no navigation optimization")
++
++
++def normalized_author(envelope):
++    import torch
++    require(envelope["vln_bert"]["epoch"] == 9501, "Author donor epoch mismatch")
++    result = {}
++    for original, value in envelope["vln_bert"]["state_dict"].items():
++        key = original.removeprefix("module.").removeprefix("vln_bert.").removeprefix("bert.")
++        require(key not in result and torch.is_tensor(value), "Invalid/duplicate author tensor")
++        result[key] = value
++    return result
++
++
++def state_fingerprint(state):
++    """Canonical tensor identity independent of torch.save pickle formatting."""
++    import torch
++    tensors = {}
++    for name, value in sorted(state.items()):
++        raw = value.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes()
++        tensors[name] = dict(shape=list(value.shape), dtype=str(value.dtype), sha256=hashlib.sha256(raw).hexdigest())
++    return json_sha(tensors)
++
++
++def preflight(protocol, store, step):
++    import torch
++    from drama_pretrain import code_manifest
++    stage = Path(protocol["run_root"]) / "pretrain"
++    backup = Path(protocol["backup_root"]) / "pretrain"
++    identity = json.loads((backup / "identity.json").read_text())
++    require(json.loads((stage / "identity.json").read_text()) == identity, "Training identities differ")
++    require(identity["contract"]["source_files"] == code_manifest(), "Source changed since training identity")
++    require(identity["contract"]["architecture"]["world_model_backend"] == "drama_mamba2_temporal_loop", "Not a Loop checkpoint")
++    state, head, manifest = store.restore()
++    require(state["schema"] == "memoir-full-pretraining-v1" and state["step"] == step == manifest["step"], "Wrong stage snapshot")
++    require(state["identity_sha256"] == json_sha(identity), "Snapshot identity mismatch")
++    require(all(key in state for key in ("optimizer", "scheduler", "sampler", "rng", "microbatch")), "Incomplete training state")
++    base = stage / "frozen-base.pt"
++    require(sha(base) == identity["frozen_base_sha256"], "Frozen-base checksum mismatch")
++    donor = protocol["author_checkpoint"]
++    require(sha(donor["path"]) == donor["sha256"], "Author donor checksum mismatch")
++    assets = Path(protocol["asset_root"])
++    for relative, wanted in protocol["assets"].items():
++        path = (assets / relative).resolve()
++        require(path.is_relative_to(assets.resolve()), "Asset path escaped its root")
++        require(path.stat().st_size == wanted["size"] and sha(path) == wanted["sha256"], f"Asset checksum mismatch: {relative}")
++    frozen = torch.load(base, map_location="cpu", weights_only=True, mmap=True)
++    author = normalized_author(torch.load(donor["path"], map_location="cpu", weights_only=True, mmap=True))
++    merged, provenance = compose_state(author, state["trainable_state"], frozen, identity["trainable_names"],
++                                      identity["contract"]["architecture"]["loop_iterations"])
++    provenance.update(author_checkpoint_sha256=donor["sha256"], training_identity_sha256=json_sha(identity),
++                      snapshot=manifest["checkpoint_id"], snapshot_state_sha256=manifest["files"]["state.pt"]["sha256"],
++                      frozen_base_sha256=identity["frozen_base_sha256"], composite_tensor_state_sha256=state_fingerprint(merged))
++    return state, head, identity, merged, provenance
++
++
++def json_safe(value):
++    if isinstance(value, dict):
++        return {key: json_safe(item) for key, item in value.items()}
++    if isinstance(value, (tuple, list)):
++        return [json_safe(item) for item in value]
++    if hasattr(value, "tolist"):
++        return json_safe(value.tolist())
++    return value
++
++
++def evaluation_args(protocol, identity, step):
++    from drama_ir2r import author_args
++    ev = protocol["evaluation"]
++    architecture = identity["contract"]["architecture"]
++    args = author_args(dict(datasets=str(Path(protocol["asset_root"]).parent),
++                            run_dir=str(Path(protocol["run_root"]) / "evaluation" / f"step-{step:06d}"),
++                            batch_size=ev["batch_size"], seed=ev["seed"]), architecture)
++    args.drama_loop_iterations = architecture["loop_iterations"]
++    args.test, args.resume_file, args.submit, args.detailed_output = True, None, True, False
++    args.max_pairs, args.look_ahead_steps = ev["max_pairs"], ev["horizon"]
++    return args
++
++
++def validate_model_only(protocol_path, step):
++    """GPU model/load compatibility only: no environment, rollout, or access."""
++    import torch
++    protocol = load_protocol(protocol_path)
++    store, journal = storage(protocol)
++    with store.lock():
++        _, _, identity, merged, provenance = preflight(protocol, store, step)
++        require(torch.cuda.is_available(), "CUDA is required for model compatibility validation")
++        sys.path.insert(0, str(REPO))
++        os.chdir(REPO)
++        from vlnbert.model import VLNBert
++        model = VLNBert(evaluation_args(protocol, identity, step)).cuda()
++        model.vln_bert.load_state_dict(merged, strict=True)
++        torch.cuda.synchronize()
++        report = dict(step=step, protocol_sha256=json_sha(protocol), provenance=provenance,
++                      strict_load=True, tensors=len(merged), validation_accesses_consumed=0,
++                      scope="GPU IR2R model construction only; no environment or navigation inference")
++        journal.write_once(f"compatibility/step-{step:06d}.json", report)
++        print("LOOP_MODEL_COMPATIBILITY_OK", json.dumps(report), flush=True)
++
++
++def evaluate(protocol, identity, merged, step):
++    import torch
++    sys.path.insert(0, str(REPO))
++    import train_ir2r
++    from nav_src.envs.r2r.data_utils import construct_instrs
++    from nav_src.envs.r2r.iter_env import IR2RNavBatch
++    from utils.data import ImageFeaturesDB
++    from utils.misc import set_random_seed
++    ev = protocol["evaluation"]
++    require(os.environ.get("PYTHONHASHSEED") == "0" and os.environ.get("CUBLAS_WORKSPACE_CONFIG") == ":4096:8", "Missing deterministic launch environment")
++    require(torch.cuda.is_available(), "CUDA is required")
++    torch.use_deterministic_algorithms(True)
++    torch.backends.cudnn.deterministic = True
++    torch.backends.cudnn.benchmark = False
++    torch.backends.cuda.matmul.allow_tf32 = False
++    torch.backends.cudnn.allow_tf32 = False
++    os.chdir(REPO)
++    args = evaluation_args(protocol, identity, step)
++    set_random_seed(ev["seed"])
++    tours = json.loads((Path(protocol["asset_root"]) / "tours_iVLN.json").read_text())["val_unseen"]
++    members = [instr for scan_tours in tours.values() for tour in scan_tours for instr in tour]
++    require(len(members) == len(set(members)) == ev["expected_instructions"], "Tour instruction coverage mismatch")
++    require(len(tours) == ev["expected_scenes"] and sum(map(len, tours.values())) == ev["expected_tours"], "Tour coverage mismatch")
++    items = construct_instrs(args.anno_dir, args.dataset, [ev["split"]], tokenizer=args.tokenizer,
++                            max_instr_len=args.max_instr_len, is_test=True)
++    require(set(members).issubset({item["instr_id"] for item in items}), "Missing tour annotations")
++    env = IR2RNavBatch(ImageFeaturesDB(args.img_ft_file, args.image_feat_size), items, args.connectivity_dir,
++                      tours, num_robots=1, batch_size=ev["batch_size"], angle_feat_size=args.angle_feat_size,
++                      seed=ev["seed"], name=ev["split"])
++    started, last_time, last_count = time.monotonic(), time.monotonic(), 0
++
++    class ProgressAgent(train_ir2r.GMapNavAgent):
++        def rollout(self, *positional, **keyword):
++            nonlocal last_time, last_count
++            rows = super().rollout(*positional, **keyword)
++            count = len(set(self.results) | {row["instr_id"] for row in rows})
++            now = time.monotonic()
++            if count - last_count >= 100 or now - last_time >= 30:
++                print("LOOP_EVAL_PROGRESS", json.dumps(dict(step=step, split=ev["split"], completed=count,
++                      total=ev["expected_instructions"], elapsed_seconds=round(now-started, 1))), flush=True)
++                last_time, last_count = now, count
++            return rows
++
++    agent = ProgressAgent(args, env, rank=0)
++    model = agent.vln_bert.vln_bert
++    model.load_state_dict(merged, strict=True)
++    for parameter in model.parameters():
++        parameter.requires_grad_(False)
++    args.initialize_drama_world = False
++    torch.cuda.reset_peak_memory_stats()
++    torch.cuda.synchronize()
++    with torch.no_grad():
++        agent.test(use_dropout=False, feedback="argmax", extended_memory=True, iters=None)
++        predictions = agent.get_results()
++    torch.cuda.synchronize()
++    require(len(predictions) == len(members) and {row["instr_id"] for row in predictions} == set(members), "Incomplete/duplicate evaluation predictions")
++    metrics, details = env.eval_metrics(predictions)
++    metrics = json_safe(metrics)
++    excluded = {key: metrics.pop(key) for key in list(metrics) if key.startswith("fut_")}
++    require(all(isinstance(value, (int, float)) and math.isfinite(value) for value in metrics.values()), "Nonfinite navigation metric")
++    return json_safe(predictions), json_safe(details), metrics, dict(
++        elapsed_seconds=time.monotonic()-started, instructions=len(predictions),
++        peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_reserved_bytes=torch.cuda.max_memory_reserved(),
++        excluded_future_metrics=excluded,
++        excluded_future_metrics_reason="Navigation argmax test does not measure teacher-forced prediction accuracy; do not report placeholders as accuracy")
++
++
++def run(protocol_path, step):
++    protocol = load_protocol(protocol_path)
++    require(step in protocol["stages"], "Unregistered evaluation stage")
++    store, journal = storage(protocol)
++    prefix = f"step-{step:06d}"
++    with store.lock():
++        result = journal.read(f"{prefix}/result.json")
++        if result is not None:
++            require(result["protocol_sha256"] == json_sha(protocol), "Result protocol mismatch")
++            best_result(journal)
++            print("LOOP_EVAL_ALREADY_COMMITTED", json.dumps(result), flush=True)
++            return
++        measured = journal.read(f"{prefix}/measured.json")
++        if measured is not None:
++            require(journal.read(f"{prefix}/started.json") is not None, "Measured record has no consumed access")
++            finalize_measurement(protocol, store, journal, step, measured)
++            return
++        require(journal.read(f"{prefix}/started.json") is None, "This validation access was already consumed; never replay an interrupted evaluation")
++        require(all(journal.read(f"step-{previous:06d}/started.json") is not None
++                    for previous in protocol["stages"] if previous < step), "Registered evaluations must run in stage order")
++        consumed = sum(journal.read(f"step-{stage:06d}/started.json") is not None for stage in protocol["stages"])
++        require(consumed < protocol["authorization"]["max_full_val_unseen"], "Validation budget exhausted")
++        state, head, identity, merged, provenance = preflight(protocol, store, step)
++        started = dict(schema=SCHEMA, step=step, protocol_sha256=json_sha(protocol), access_number=consumed+1,
++                       authorization=protocol["authorization"], started_unix=time.time(), provenance=provenance,
++                       planned_access_id=f"LP20261128-{protocol['stages'].index(step)+1:02d}")
++        journal.write_once(f"{prefix}/started.json", started)
++        print("LOOP_EVAL_STARTED", json.dumps(started), flush=True)
++        try:
++            predictions, details, metrics, runtime = evaluate(protocol, identity, merged, step)
++            artifacts = {}
++            for name, value in (("predictions.json", predictions), ("per-instruction-metrics.json", details)):
++                journal.write_once(f"{prefix}/{name}", value)
++                artifacts[name] = hashlib.sha256(json_bytes(value)).hexdigest()
++            measured = dict(schema=SCHEMA, step=step, protocol_sha256=json_sha(protocol),
++                            metrics=metrics, runtime=runtime, artifacts=artifacts, provenance=provenance)
++            journal.write_once(f"{prefix}/measured.json", measured)
++            finalize_measurement(protocol, store, journal, step, measured, state, head)
++        except BaseException as error:
++            journal.write_once(f"{prefix}/failure.json", dict(step=step, protocol_sha256=json_sha(protocol),
++                               status="failed_access_consumed", error=f"{type(error).__name__}: {error}", time_unix=time.time()))
++            raise
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--protocol", type=Path, required=True)
++    parser.add_argument("--step", type=int, required=True)
++    parser.add_argument("--validate-only", action="store_true",
++                        help="Strict GPU constructor/load at any committed step; no navigation or validation access")
++    arguments = parser.parse_args()
++    (validate_model_only if arguments.validate_only else run)(arguments.protocol, arguments.step)
+diff --git a/scripts/loop_pretrain_migration.py b/scripts/loop_pretrain_migration.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..dbe320a2a80bb88bfc3d27685a4f99ab1152f920
+--- /dev/null
++++ b/scripts/loop_pretrain_migration.py
+@@ -0,0 +1,184 @@
++"""Explicit, checksum-bound cross-runtime continuation of a Loop training run.
++
++This changes experiment/runtime identity, never training state or its schedule.
++The parent is read-only; publication uses the caller's normal guarded FullStore.
++"""
++from copy import deepcopy
++import json
++from pathlib import Path
++
++import torch
++
++import drama_pretrain as pre
++from drama_checkpoint_store import CheckpointStore, ID_RE
++
++
++PLAN_SCHEMA = "memoir-loop-migration-plan-v1"
++LINEAGE_SCHEMA = "memoir-loop-migration-lineage-v1"
++TRAIN_SCHEMA = "memoir-full-pretraining-v1"
++RUNTIME_CHANGES = {"python", "torch", "numpy", "transformers", "h5py", "mattersim", "cuda", "cudnn"}
++SOURCE_CHANGES = {
++    "scripts/colab_full_pretrain.py", "scripts/loop_pretrain_migration.py",
++    "scripts/loop_pretrain_evaluate.py", "scripts/loop_pretrain_pipeline.py",
++    "scripts/colab_full_storage.py", "scripts/wsl_storage_guard.py",
++}
++
++
++def accelerator_identity():
++    return [{"name": torch.cuda.get_device_properties(i).name,
++             "capability": list(torch.cuda.get_device_capability(i)),
++             "total_memory": torch.cuda.get_device_properties(i).total_memory}
++            for i in range(torch.cuda.device_count())]
++
++
++def read_plan(path):
++    plan = json.loads(Path(path).read_text())
++    if plan.get("schema") != PLAN_SCHEMA:
++        raise RuntimeError("Unknown migration plan schema")
++    for key in ("experiment", "source_host", "target_host", "source_accelerator", "authorization"):
++        if not isinstance(plan.get(key), str) or not plan[key].strip():
++            raise RuntimeError("Migration plan must declare " + key)
++    source_changes = plan.get("allowed_source_changes", [])
++    runtime_changes = plan.get("allowed_runtime_changes", [])
++    if not isinstance(source_changes, list) or not set(source_changes) <= SOURCE_CHANGES:
++        raise RuntimeError("Migration cannot change model, objective, data or optimizer source")
++    if not isinstance(runtime_changes, list) or not set(runtime_changes) <= RUNTIME_CHANGES:
++        raise RuntimeError("Migration cannot change deterministic numerical or BERT configuration")
++    if not isinstance(plan.get("evaluation"), dict):
++        raise RuntimeError("Migration must declare its new evaluation protocol")
++    required = {"checkpoint_id", "step", "identity_sha256", "manifest_sha256", "state_sha256",
++                "frozen_base_sha256", "source_revision"}
++    if not isinstance(plan.get("parent"), dict) or set(plan["parent"]) != required:
++        raise RuntimeError("Migration parent must be pinned by identity and complete checkpoint hashes")
++    parent = plan["parent"]
++    if (not isinstance(parent["checkpoint_id"], str) or not ID_RE.fullmatch(parent["checkpoint_id"])
++            or type(parent["step"]) is not int or parent["step"] <= 0):
++        raise RuntimeError("Invalid migration parent checkpoint")
++    return plan
++
++
++def load_parent(parent_root, plan):
++    """Authenticate an exported run directory before deserializing its state."""
++    root = Path(parent_root).resolve()
++    expected = plan["parent"]
++    identity_file, base = root / "identity.json", root / "frozen-base.pt"
++    snapshot = root / "checkpoints" / "snapshots" / expected["checkpoint_id"]
++    for path in (identity_file, base, snapshot):
++        if path.is_symlink() or not path.exists():
++            raise RuntimeError("Missing or symlinked parent artifact: " + str(path))
++    identity = json.loads(identity_file.read_text())
++    contract = identity["contract"]
++    if (pre.json_sha(identity) != expected["identity_sha256"]
++            or contract["schema"] != TRAIN_SCHEMA
++            or contract["source_revision"] != expected["source_revision"]
++            or contract["architecture"].get("world_model_backend") != "drama_mamba2_temporal_loop"):
++        raise RuntimeError("Parent identity/source/Loop architecture mismatch")
++    if (pre.sha(base) != expected["frozen_base_sha256"]
++            or identity["frozen_base_sha256"] != expected["frozen_base_sha256"]):
++        raise RuntimeError("Parent frozen base checksum mismatch")
++    if pre.sha(snapshot / "manifest.json") != expected["manifest_sha256"]:
++        raise RuntimeError("Parent checkpoint manifest checksum mismatch")
++    # Reuse the production checksum/COMMITTED validation without creating a new
++    # store or changing any parent files. The plan authenticates the manifest.
++    verifier = object.__new__(CheckpointStore)
++    verifier.run_id = json.loads((snapshot / "manifest.json").read_text())["run_id"]
++    manifest = verifier._verify(snapshot, expected["checkpoint_id"])
++    if (manifest["step"] != expected["step"]
++            or manifest["files"]["state.pt"]["sha256"] != expected["state_sha256"]):
++        raise RuntimeError("Parent checkpoint step/state checksum mismatch")
++    state = torch.load(snapshot / "state.pt", map_location="cpu", weights_only=True)
++    head = torch.load(snapshot / "head.pt", map_location="cpu", weights_only=True)
++    if (state.get("schema") != TRAIN_SCHEMA or state.get("step") != expected["step"]
++            or state.get("identity_sha256") != expected["identity_sha256"]
++            or head != {"kind": "frozen-base-plus-all-trainable-weights"}):
++        raise RuntimeError("Parent training snapshot identity or format mismatch")
++    if (sorted(state["trainable_state"]) != identity["trainable_names"]
++            or type(state["microbatch"]) is not int or state["microbatch"] < 1
++            or state["scheduler"]["completed_updates"] != state["step"]):
++        raise RuntimeError("Parent parameter partition/microbatch/scheduler mismatch")
++    groups, slots = state["optimizer"]["param_groups"], state["optimizer"]["state"]
++    parameter_ids = [i for group in groups for i in group["params"]]
++    if (len(parameter_ids) != len(identity["trainable_names"])
++            or len(set(parameter_ids)) != len(parameter_ids) or set(parameter_ids) != set(slots)
++            or any(not {"step", "exp_avg", "exp_avg_sq"} <= set(slot) for slot in slots.values())):
++        raise RuntimeError("Parent optimizer is incomplete; resetting moments is forbidden")
++    if set(state["rng"]) != {"python", "numpy", "cpu", "cuda"}:
++        raise RuntimeError("Parent RNG state is incomplete")
++    return {"identity": identity, "state": state, "manifest": manifest, "frozen_path": base}
++
++
++def migration_lineage(parent, child_contract, plan, target_accelerator):
++    """Authorize only the declared environment/publication changes."""
++    old = parent["identity"]["contract"]
++    allowed_contract = {"source_revision", "source_files", "runtime", "backup_mount"}
++    if set(old) != set(child_contract):
++        raise RuntimeError("Migration contract fields differ")
++    changed = sorted(k for k in old if old[k] != child_contract[k])
++    if set(changed) - allowed_contract:
++        raise RuntimeError("Migration would change training semantics: " + ", ".join(set(changed) - allowed_contract))
++    source_changes = sorted(k for k in old["source_files"].keys() | child_contract["source_files"].keys()
++                            if old["source_files"].get(k) != child_contract["source_files"].get(k))
++    if set(source_changes) - set(plan["allowed_source_changes"]):
++        raise RuntimeError("Undeclared migration source changes: " + ", ".join(source_changes))
++    runtime_changes = sorted(k for k in old["runtime"].keys() | child_contract["runtime"].keys()
++                             if old["runtime"].get(k) != child_contract["runtime"].get(k))
++    if set(runtime_changes) - set(plan["allowed_runtime_changes"]):
++        raise RuntimeError("Undeclared migration runtime changes: " + ", ".join(runtime_changes))
++    if len(parent["state"]["rng"]["cuda"]) != len(target_accelerator):
++        raise RuntimeError("Migration must preserve the number of CUDA RNG streams")
++    return {"schema": LINEAGE_SCHEMA, "plan": deepcopy(plan), "plan_sha256": pre.json_sha(plan),
++            "parent": deepcopy(plan["parent"]), "parent_contract_sha256": pre.json_sha(old),
++            "parent_source_files_sha256": pre.json_sha(old["source_files"]),
++            "parent_runtime": deepcopy(old["runtime"]), "target_runtime": deepcopy(child_contract["runtime"]),
++            "parent_backup_mount": deepcopy(old["backup_mount"]),
++            "target_accelerator": target_accelerator, "changed_contract_fields": changed,
++            "changed_source_files": source_changes, "changed_runtime_fields": runtime_changes,
++            "preserved": ["all_trainable_tensors", "all_frozen_tensors_and_buffers", "optimizer_moments",
++                          "scheduler", "global_step", "microbatch", "sampler_order_and_cursor", "all_rng_streams"],
++            "cross_accelerator_bitwise_equivalence_claimed": False}
++
++
++def resume_lineage(identity, plan_path=None):
++    lineage = identity["contract"].get("migration")
++    if lineage is None:
++        if plan_path:
++            raise RuntimeError("Resume has no recorded migration plan")
++        return None
++    if (lineage.get("schema") != LINEAGE_SCHEMA
++            or pre.json_sha(lineage["plan"]) != lineage["plan_sha256"]
++            or lineage["target_accelerator"] != accelerator_identity()):
++        raise RuntimeError("Strict resume migration identity/accelerator differs")
++    if plan_path and read_plan(plan_path) != lineage["plan"]:
++        raise RuntimeError("Strict resume migration plan differs")
++    return deepcopy(lineage)
++
++
++def copy_parent_base(parent, stage, backup, store):
++    """Keep the original frozen bytes rather than rebuilding/reseeding them."""
++    source = parent["frozen_path"]
++    store.check_space_for_pair(source.stat().st_size + 32 * 2**20)
++    digest = pre.verified_copy(source, stage / "frozen-base.pt")
++    store.backup_check()
++    if pre.verified_copy(stage / "frozen-base.pt", backup / "frozen-base.pt") != digest:
++        raise RuntimeError("Migrated frozen base readback mismatch")
++    return digest
++
++
++def equal_tree(left, right):
++    if torch.is_tensor(left):
++        return torch.is_tensor(right) and left.dtype == right.dtype and torch.equal(left.cpu(), right.cpu())
++    if type(left) is not type(right):
++        return False
++    if isinstance(left, dict):
++        return left.keys() == right.keys() and all(equal_tree(left[k], right[k]) for k in left)
++    if isinstance(left, (tuple, list)):
++        return len(left) == len(right) and all(equal_tree(a, b) for a, b in zip(left, right))
++    return left == right
++
++
++def validate_restored_state(model, trainable, optimizer, sampler, state):
++    """Read back the restored state before publishing the migrated checkpoint."""
++    if (not equal_tree({k: model.state_dict()[k] for k in trainable}, state["trainable_state"])
++            or not equal_tree(optimizer.state_dict(), state["optimizer"])
++            or not equal_tree(sampler.state(), state["sampler"])):
++        raise RuntimeError("Migration changed trainable, optimizer or sampler state during restore")
+diff --git a/scripts/loop_pretrain_pipeline.py b/scripts/loop_pretrain_pipeline.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0970b46f5b0b16f9f9fbe5698d3b0e088c91f507
+--- /dev/null
++++ b/scripts/loop_pretrain_pipeline.py
+@@ -0,0 +1,109 @@
++#!/usr/bin/env python3
++"""Sequential strict Loop pretraining and five remote-local navigation accesses."""
++import argparse
++import fcntl
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++
++from loop_pretrain_evaluate import REPO, STAGES, best_result, json_sha, load_protocol, require, storage
++
++
++def training_command(protocol, stage, migrate_parent=None, migration_plan=None):
++    command = [sys.executable, "-u", str(REPO / "scripts/colab_full_pretrain.py"),
++               "--config", protocol["config_path"], "--asset-root", protocol["asset_root"],
++               "--run-root", protocol["run_root"], "--backup-root", protocol["backup_root"],
++               "--backup-backend", "filesystem", "--world-model-backend", "drama_mamba2_temporal_loop",
++               "--stop-after", str(stage)]
++    if migrate_parent is not None:
++        require(migration_plan is not None, "Explicit migration plan is required")
++        command += ["--migrate-parent", str(migrate_parent), "--migration-plan", str(migration_plan)]
++    else:
++        command += ["--require-resume"]
++    return command
++
++
++def latest_step(protocol):
++    roots = [Path(protocol[key]) / "pretrain/checkpoints" for key in ("backup_root", "run_root")]
++    candidates = []
++    for root in roots:
++        if (root / "refs.json").exists():
++            refs = json.loads((root / "refs.json").read_text())
++            reference = refs["latest"]
++            path = root / "snapshots" / reference["checkpoint_id"] / "manifest.json"
++            from loop_pretrain_evaluate import sha
++            require(sha(path) == reference["manifest_sha256"], "Latest checkpoint reference SHA mismatch")
++            candidates.append(json.loads(path.read_text())["step"])
++    require(candidates and len(set(candidates)) == 1, "Latest checkpoint steps missing or disagree")
++    return candidates[0]
++
++
++def run(args):
++    protocol = load_protocol(args.protocol)
++    run_root = Path(protocol["run_root"])
++    require(run_root.exists(), "Create guarded run root during deployment before launch")
++    with (run_root / "pipeline.lock").open("a+") as lock:
++        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
++        # storage() checks production mounts, mirrors the frozen protocol, and
++        # delegates checkpoint lock ownership to one child at a time.
++        store, journal = storage(protocol)
++        environment = dict(os.environ, PYTHONHASHSEED="0", CUBLAS_WORKSPACE_CONFIG=":4096:8",
++                           HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
++        for stage in STAGES:
++            prefix = f"step-{stage:06d}"
++            result = journal.read(f"{prefix}/result.json")
++            if result:
++                require(result["protocol_sha256"] == json_sha(protocol), "Completed evaluation protocol differs")
++                best_result(journal)
++                continue
++            started = journal.read(f"{prefix}/started.json")
++            if started:
++                if journal.read(f"{prefix}/measured.json") is not None:
++                    # Only the post-measurement commit is retried, never inference.
++                    subprocess.run([sys.executable, "-u", str(REPO / "scripts/loop_pretrain_evaluate.py"),
++                                    "--protocol", str(args.protocol.resolve()), "--step", str(stage)],
++                                   cwd=REPO, env=environment, check=True)
++                    continue
++                # The write-ahead record consumes this access even if the GPU or
++                # process died. Continue training; never repeat validation data.
++                if journal.read(f"{prefix}/failure.json") is None:
++                    journal.write_once(f"{prefix}/failure.json", dict(step=stage, status="interrupted_access_consumed",
++                        protocol_sha256=json_sha(protocol), time_unix=time.time()))
++                print("LOOP_EVAL_SKIP_CONSUMED", json.dumps(dict(step=stage)), flush=True)
++                continue
++            has_identity = (Path(protocol["backup_root"]) / "pretrain/identity.json").exists()
++            step = latest_step(protocol) if has_identity else None
++            require(step is None or step <= stage, "Training passed an unevaluated registered boundary; refusing substitute checkpoint")
++            if step != stage:
++                command = training_command(protocol, stage,
++                    None if has_identity else args.migrate_parent, None if has_identity else args.migration_plan)
++                require(has_identity or args.migrate_parent is not None, "Strict pipeline cannot initialize from scratch")
++                print("LOOP_PIPELINE_TRAIN", json.dumps(dict(from_step=step, to_step=stage, command=command)), flush=True)
++                subprocess.run(command, cwd=REPO, env=environment, check=True)
++                require(latest_step(protocol) == stage, "Training did not commit the exact evaluation boundary")
++            print("LOOP_PIPELINE_EVALUATE", json.dumps(dict(step=stage)), flush=True)
++            result = subprocess.run([sys.executable, "-u", str(REPO / "scripts/loop_pretrain_evaluate.py"),
++                                     "--protocol", str(args.protocol.resolve()), "--step", str(stage)],
++                                    cwd=REPO, env=environment)
++            if result.returncode:
++                require(journal.read(f"{prefix}/started.json") is not None,
++                        "Evaluation preflight failed before access; stopping for integrity/environment repair")
++                require(journal.read(f"{prefix}/measured.json") is None,
++                        "Measured result awaits checkpoint/backup commit; retain exact training snapshot before continuing")
++                print("LOOP_PIPELINE_EVAL_FAILED_CONTINUING", json.dumps(dict(step=stage, returncode=result.returncode)), flush=True)
++        summary = dict(schema="memoir-loop-staged-pipeline-complete-v1", protocol_sha256=json_sha(protocol),
++            latest_step=latest_step(protocol), best=best_result(journal),
++            evaluations=[journal.read(f"step-{stage:06d}/result.json") or journal.read(f"step-{stage:06d}/failure.json") for stage in STAGES])
++        journal.write_once("complete.json", summary)
++        print("LOOP_PIPELINE_COMPLETE", json.dumps(summary), flush=True)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--protocol", type=Path, required=True)
++    parser.add_argument("--migrate-parent", type=Path)
++    parser.add_argument("--migration-plan", type=Path)
++    run(parser.parse_args())
+diff --git a/scripts/wsl_storage_guard.py b/scripts/wsl_storage_guard.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f66919e6411e43d290cd5415851d98f0e8b01f2a
+--- /dev/null
++++ b/scripts/wsl_storage_guard.py
+@@ -0,0 +1,85 @@
++#!/usr/bin/env python3
++"""Explicit production mount/backing and capacity guard for this WSL experiment."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import uuid
++
++SCHEMA = 'memoir-wsl-storage-contract-v1'
++PATH_ROLES = {'repo':'run', 'pretrain':'run', 'run_root':'run', 'backup_root':'backup_and_data', 'datasets':'backup_and_data'}
++
++def require(ok,message):
++    if not ok: raise RuntimeError(message)
++
++def decode(s):
++    return re.sub(r'\\([0-7]{3})', lambda m:chr(int(m.group(1),8)), s)
++
++def mounts():
++    records={}
++    for line in Path('/proc/self/mountinfo').read_text().splitlines():
++        left,right=line.split(' - ',1);a,b=left.split(),right.split()
++        records[decode(a[4])]={'source':decode(b[1]),'fstype':b[0],'options':a[5].split(','),'device':a[2]}
++    return records
++
++class StorageGuard:
++    def __init__(self, contract):
++        require(contract.get('schema')==SCHEMA,'Wrong WSL storage contract schema')
++        require(set(contract['paths'])==set(PATH_ROLES),'Incomplete or extra storage paths')
++        self.contract=contract
++        self.roles={m['role']:m for m in contract['mounts']}
++        require(set(self.roles)==set(PATH_ROLES.values()) and len(contract['mounts'])==2,'Require two explicitly selected loop mounts')
++        for m in self.roles.values():
++            require(m['fstype']=='ext4' and m['source'].startswith('/dev/loop'),'Require selected ext4 loop mount')
++            require(m['min_free_gib']>=4 and m['image_size']>0,'Production storage reserve must be at least 4 GiB')
++            require(Path(m['image']).is_relative_to(Path(contract['host_volume']['target'])),'Backing image outside selected Windows volume')
++            uuid.UUID(m['image_uuid'])
++        require(contract['host_volume']['min_free_gib']>=4,'Windows host reserve must be at least 4 GiB')
++        for key,value in contract['paths'].items():
++            p=Path(value)
++            require(p.is_absolute() and '..' not in p.parts and p.is_relative_to(Path(self.roles[PATH_ROLES[key]]['target'])),'Storage path escapes declared mount: '+key)
++
++    def check_paths(self, **paths):
++        require(set(paths)==set(PATH_ROLES),'All runtime paths must be bound explicitly')
++        for key,value in paths.items():
++            require(Path(value).resolve()==Path(self.contract['paths'][key]),'Runtime path differs from storage contract: '+key)
++
++    def __call__(self):
++        current=mounts();report={'mounts':[]}
++        host=self.contract['host_volume'];hm=current.get(host['target'])
++        require(hm is not None and hm['source']==host['source'] and hm['fstype']==host['fstype'] and 'rw' in hm['options'],'Selected Windows host volume changed/unmounted/read-only')
++        hs=os.statvfs(host['target']);hfree=hs.f_bavail*hs.f_frsize
++        require(hfree>=host['min_free_gib']*2**30,'Windows host free-space reserve reached')
++        report['host_free_bytes']=hfree
++        for selected in self.roles.values():
++            target=Path(selected['target']);m=current.get(str(target))
++            require(m is not None and m['source']==selected['source'] and m['fstype']==selected['fstype'] and 'rw' in m['options'],'Selected loop mount changed/unmounted/read-only: '+str(target))
++            require(target.resolve()==target,'Loop mount path became a symlink')
++            dev=target.stat().st_dev
++            require(m['device']==str(os.major(dev))+':'+str(os.minor(dev)),'Mount device mismatch')
++            backing=Path('/sys/dev/block')/m['device']/'loop/backing_file'
++            require(backing.read_text().strip()==selected['image'],'Loop backing file changed')
++            image=Path(selected['image'])
++            require(image.resolve()==image and image.is_file() and image.stat().st_size==selected['image_size'],'Backing image path/type/size changed')
++            with image.open('rb') as stream:
++                stream.seek(1024);sb=stream.read(120)
++            require(sb[56:58]==b'\x53\xef' and str(uuid.UUID(bytes=sb[104:120]))==selected['image_uuid'],'Backing filesystem UUID/magic changed')
++            fs=os.statvfs(target);free=fs.f_bavail*fs.f_frsize
++            require(free>=selected['min_free_gib']*2**30,'Loop free-space reserve reached: '+str(target))
++            for key,role in PATH_ROLES.items():
++                if role!=selected['role']:continue
++                path=Path(self.contract['paths'][key])
++                require(path.resolve()==path,'Storage path redirected through symlink: '+str(path))
++                parent=next(p for p in (path,*path.parents) if p.exists())
++                require(parent.stat().st_dev==dev,'Storage path fell onto another filesystem: '+str(path))
++            report['mounts'].append({'role':selected['role'],'target':str(target),'source':m['source'],'image_uuid':selected['image_uuid'],'available_bytes':free})
++        return report
++
++def load_guard(path):
++    return StorageGuard(json.loads(Path(path).read_text()))
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--contract',required=True,type=Path);a=p.parse_args()
++    print(json.dumps(load_guard(a.contract)(),ensure_ascii=False,indent=2))
+diff --git a/tests/test_loop_pretrain_evaluate.py b/tests/test_loop_pretrain_evaluate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bffc98ea47ab3c6182329d10a9bf7160f499f7b7
+--- /dev/null
++++ b/tests/test_loop_pretrain_evaluate.py
+@@ -0,0 +1,98 @@
++import copy
++import hashlib
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import Mock
++
++import torch
++
++from loop_pretrain_evaluate import (Journal, STAGES, best_result, compose_state,
++    finalize_measurement, is_better, json_bytes, json_sha, normalized_author,
++    validate_protocol)
++
++
++class LoopEvaluationTests(unittest.TestCase):
++    def test_transplant_preserves_author_navigation_and_loop_buffer(self):
++        author = {"embeddings.weight": torch.tensor([7.]), "nav.weight": torch.tensor([8.]),
++                  "prior.old_transformer.weight": torch.tensor([9.])}
++        frozen = {"embeddings.weight": torch.tensor([1.]), "nav.weight": torch.tensor([2.]),
++                  "prior._loop_iterations": torch.tensor(2)}
++        trained = {"prior.loop.weight": torch.tensor([3.]), "to_reward.weight": torch.tensor([4.])}
++        merged, provenance = compose_state(author, trained, frozen, list(trained), 2)
++        self.assertIs(merged["embeddings.weight"], author["embeddings.weight"])
++        self.assertIs(merged["nav.weight"], author["nav.weight"])
++        self.assertIs(merged["prior.loop.weight"], trained["prior.loop.weight"])
++        self.assertEqual(merged["prior._loop_iterations"].item(), 2)
++        self.assertNotIn("prior.old_transformer.weight", merged)
++        self.assertEqual(provenance["pretrained_world_tensors"], 3)
++        with self.assertRaisesRegex(RuntimeError, "buffer"):
++            compose_state(author, trained, frozen, list(trained), 3)
++        with self.assertRaisesRegex(RuntimeError, "navigation/encoder"):
++            compose_state(author, {"embeddings.weight": torch.tensor([2.])}, {}, ["embeddings.weight"], 2)
++        with self.assertRaisesRegex(RuntimeError, "partition"):
++            compose_state(author, trained, frozen, [], 2)
++        with self.assertRaisesRegex(RuntimeError, "Nonfinite"):
++            compose_state(author, dict(trained, **{"prior.loop.weight": torch.tensor([float("nan")])}), frozen, list(trained), 2)
++
++    def test_author_wrapper_normalization_detects_collisions(self):
++        envelope = {"vln_bert": {"epoch": 9501, "state_dict": {"module.vln_bert.bert.nav.weight": torch.ones(1)}}}
++        self.assertEqual(set(normalized_author(envelope)), {"nav.weight"})
++        envelope["vln_bert"]["state_dict"]["nav.weight"] = torch.ones(1)
++        with self.assertRaisesRegex(RuntimeError, "duplicate"):
++            normalized_author(envelope)
++
++    def test_journal_heals_partial_start_and_rejects_modified_access(self):
++        with tempfile.TemporaryDirectory() as folder:
++            first, second = Path(folder)/"local", Path(folder)/"backup"
++            guard = Mock()
++            journal = Journal(first, second, guard)
++            record = {"step": 1000, "checkpoint_sha": "known"}
++            journal.write_once("step-001000/started.json", record)
++            (first/"step-001000/started.json").unlink()
++            self.assertEqual(journal.read("step-001000/started.json"), record)
++            self.assertTrue((first/"step-001000/started.json").is_file())
++            with self.assertRaisesRegex(RuntimeError, "Immutable"):
++                journal.write_once("step-001000/started.json", dict(record, checkpoint_sha="other"))
++            (second/"step-001000/started.json").write_text('{"step":2000}')
++            with self.assertRaisesRegex(RuntimeError, "disagree"):
++                journal.read("step-001000/started.json")
++            self.assertGreater(guard.call_count, 0)
++
++    def test_sr_selection_retains_earlier_tie_and_repairs_best_pointer(self):
++        with tempfile.TemporaryDirectory() as folder:
++            journal = Journal(Path(folder)/"a", Path(folder)/"b", lambda: None)
++            first = dict(step=1000, metrics={"sr": 70., "spl": 60.}, checkpoint_id="a")
++            second = dict(step=2000, metrics={"sr": 70., "spl": 65.}, checkpoint_id="b")
++            journal.write_once("step-001000/result.json", first)
++            journal.write_once("step-002000/result.json", second)
++            self.assertFalse(is_better(70., first))
++            self.assertTrue(is_better(71., first))
++            for root in journal.roots:
++                (root/"best.json").write_text('torn')
++            self.assertEqual(best_result(journal), first)
++            self.assertEqual(journal.read("best.json"), first)
++            with self.assertRaisesRegex(RuntimeError, "Invalid SR"):
++                is_better(float("nan"), first)
++
++    def test_finalize_recovers_full_state_without_inference(self):
++        with tempfile.TemporaryDirectory() as folder:
++            journal = Journal(Path(folder)/"a", Path(folder)/"b", lambda: None)
++            protocol = {"identity": "fixture"}
++            predictions = [{"instr_id": "fixture"}]
++            journal.write_once("step-001000/predictions.json", predictions)
++            measured = dict(step=1000, protocol_sha256=json_sha(protocol), metrics={"sr": 72., "spl": 60.},
++                            artifacts={"predictions.json": hashlib.sha256(json_bytes(predictions)).hexdigest()})
++            state = dict(step=1000, optimizer="exact", rng="pretraining rng", scheduler="same", sampler="same")
++            store = Mock()
++            store.restore.return_value = (state, {"kind": "full"}, {"step": 1000})
++            store.save.return_value = "step-1000-best"
++            result = finalize_measurement(protocol, store, journal, 1000, measured)
++            self.assertTrue(result["selected_as_best"])
++            self.assertIs(store.save.call_args.args[0], state)
++            self.assertTrue(store.save.call_args.kwargs["is_best"])
++            self.assertEqual(journal.read("best.json")["checkpoint_id"], "step-1000-best")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_loop_pretrain_migration.py b/tests/test_loop_pretrain_migration.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccfecc9150064b53650f95ead2b12afc33ae8cd5
+--- /dev/null
++++ b/tests/test_loop_pretrain_migration.py
+@@ -0,0 +1,192 @@
++"""A migrated checkpoint continues the same optimizer/sampler/RNG trajectory."""
++import copy
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import torch
++from torch import nn
++
++import drama_pretrain as pre
++from drama_checkpoint_store import CheckpointStore
++from loop_pretrain_migration import (PLAN_SCHEMA, TRAIN_SCHEMA, equal_tree, load_parent,
++                                    migration_lineage, read_plan, resume_lineage,
++                                    validate_restored_state)
++
++
++class MigrationTests(unittest.TestCase):
++    cfg = dict(lr=5e-5, betas=[.9, .98], weight_decay=.01, adam_eps=1e-6,
++               grad_clip=5., warmup_steps=2, steps=20, batch_size=2, microbatch=1)
++
++    def setUp(self):
++        # This is a CPU continuation fixture even when the suite runs on a GPU
++        # host. Do not capture unrelated CUDA RNG streams from that host.
++        cpu_only = patch("torch.cuda.is_available", return_value=False)
++        cpu_only.start()
++        self.addCleanup(cpu_only.stop)
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.root = Path(self.tmp.name) / "parent"
++        self.root.mkdir()
++        pre.seed_all(13)
++        self.model = self.model_factory()
++        self.optimizer = pre.build_optimizer(self.model, self.cfg)
++        self.sampler = pre.Sampler(19)
++        for step in range(1, 4):
++            self.update(self.model, self.optimizer, self.sampler, step)
++        trainable = {n: p for n, p in self.model.named_parameters() if p.requires_grad}
++        frozen = {k: v for k, v in self.model.state_dict().items() if k not in trainable}
++        torch.save(frozen, self.root / "frozen-base.pt")
++        contract = {"schema": TRAIN_SCHEMA, "config": self.cfg,
++                    "source_revision": "a" * 40,
++                    "source_files": {"scripts/colab_full_pretrain.py": "old", "vlnbert/model.py": "same"},
++                    "architecture": {"world_model_backend": "drama_mamba2_temporal_loop", "loop_iterations": 2},
++                    "runtime": {"python": "old", "matmul_tf32": False, "bert_config": {"sha256": "same"}},
++                    "backup_mount": {"backend": "runtime-local"}, "assets": {"train": "hash"},
++                    "loop_training_audit": {"frozen_reference_sha256": "same"}}
++        self.identity = {"contract": contract, "frozen_base_sha256": pre.sha(self.root / "frozen-base.pt"),
++                         "trainable_names": sorted(trainable)}
++        pre.write_json(self.root / "identity.json", self.identity)
++        self.state = {"schema": TRAIN_SCHEMA, "identity_sha256": pre.json_sha(self.identity), "step": 3,
++                      "microbatch": 1, "trainable_state": pre.cpu_tree(trainable),
++                      "optimizer": pre.cpu_tree(self.optimizer.state_dict()),
++                      "scheduler": pre.scheduler_state(3, self.cfg), "sampler": self.sampler.state(),
++                      "rng": pre.rng_state(), "mount_at_save": contract["backup_mount"]}
++        store = CheckpointStore(self.root / "checkpoints", Path(self.tmp.name) / "mirror")
++        checkpoint = store.save(self.state, {"kind": "frozen-base-plus-all-trainable-weights"}, step=3)
++        self.snapshot = self.root / "checkpoints" / "snapshots" / checkpoint
++        self.plan = {"schema": PLAN_SCHEMA, "experiment": "child", "source_host": "T4-host",
++                     "source_accelerator": "Tesla T4", "target_host": "4060-host",
++                     "authorization": "Continue Loop pretraining and select by staged val_unseen SR",
++                     "parent": {"checkpoint_id": checkpoint, "step": 3,
++                                "identity_sha256": pre.json_sha(self.identity),
++                                "manifest_sha256": pre.sha(self.snapshot / "manifest.json"),
++                                "state_sha256": pre.sha(self.snapshot / "state.pt"),
++                                "frozen_base_sha256": self.identity["frozen_base_sha256"],
++                                "source_revision": contract["source_revision"]},
++                     "allowed_source_changes": ["scripts/colab_full_pretrain.py"],
++                     "allowed_runtime_changes": ["python"],
++                     "evaluation": {"split": "val_unseen", "steps": [10, 20], "select": "sr"}}
++        self.plan_file = self.root / "plan.json"
++        pre.write_json(self.plan_file, self.plan)
++
++    @staticmethod
++    def model_factory():
++        model = nn.ModuleDict({"frozen": nn.Linear(3, 3), "world": nn.Linear(3, 2)})
++        model["frozen"].requires_grad_(False)
++        model.register_buffer("loop_iterations", torch.tensor(2))
++        return model
++
++    def update(self, model, optimizer, sampler, step):
++        indices = sampler.take(2)
++        optimizer.zero_grad()
++        value = torch.randn(2, 3) + torch.tensor(indices)[:, None] * .01
++        loss = model["world"](model["frozen"](value)).square().mean()
++        loss.backward()
++        for group in optimizer.param_groups:
++            group["lr"] = pre.scheduled_lr(step, self.cfg)
++        optimizer.step()
++        return indices, loss.detach().clone()
++
++    def child_contract(self):
++        contract = copy.deepcopy(self.identity["contract"])
++        contract["source_revision"] = "b" * 40
++        contract["source_files"]["scripts/colab_full_pretrain.py"] = "new"
++        contract["runtime"]["python"] = "new"
++        contract["backup_mount"] = {"backend": "filesystem"}
++        return contract
++
++    def test_authenticated_import_preserves_exact_next_update_and_frozen_buffers(self):
++        parent = load_parent(self.root, read_plan(self.plan_file))
++        lineage = migration_lineage(parent, self.child_contract(), self.plan, [])
++        self.assertEqual(lineage["parent"], self.plan["parent"])
++        self.assertFalse(lineage["cross_accelerator_bitwise_equivalence_claimed"])
++        pre.set_rng(self.state["rng"])
++        expected_indices, expected_loss = self.update(self.model, self.optimizer, self.sampler, 4)
++        expected_model = copy.deepcopy(self.model.state_dict())
++        expected_optimizer = copy.deepcopy(self.optimizer.state_dict())
++
++        pre.seed_all(700)  # Simulates arbitrary RNG consumed on the replacement runtime.
++        child = self.model_factory()
++        combined = torch.load(parent["frozen_path"], weights_only=True)
++        combined.update(parent["state"]["trainable_state"])
++        child.load_state_dict(combined, strict=True)
++        optimizer = pre.build_optimizer(child, self.cfg)
++        optimizer.load_state_dict(parent["state"]["optimizer"])
++        pre.validate_scheduler(parent["state"]["scheduler"], 3, self.cfg, optimizer)
++        sampler = pre.Sampler(19, parent["state"]["sampler"])
++        trainable = {n: p for n, p in child.named_parameters() if p.requires_grad}
++        validate_restored_state(child, trainable, optimizer, sampler, parent["state"])
++        pre.set_rng(parent["state"]["rng"])
++        self.assertTrue(equal_tree(pre.rng_state(), parent["state"]["rng"]))
++        actual_indices, actual_loss = self.update(child, optimizer, sampler, 4)
++        self.assertEqual(actual_indices, expected_indices)
++        self.assertTrue(torch.equal(actual_loss, expected_loss))
++        self.assertTrue(equal_tree(dict(child.state_dict()), dict(expected_model)))
++        self.assertTrue(equal_tree(optimizer.state_dict(), expected_optimizer))
++        self.assertEqual(child.loop_iterations.item(), 2)
++
++    def test_corrupted_parent_state_or_base_is_rejected_before_restore(self):
++        with (self.snapshot / "state.pt").open("ab") as stream:
++            stream.write(b"corrupt")
++        with self.assertRaisesRegex(RuntimeError, "checksum"):
++            load_parent(self.root, self.plan)
++        # The independent frozen base must also be authenticated.
++        self.plan["parent"]["frozen_base_sha256"] = "0" * 64
++        with self.assertRaisesRegex(RuntimeError, "frozen base"):
++            load_parent(self.root, self.plan)
++
++    def test_training_semantics_source_and_numeric_changes_cannot_be_whitelisted(self):
++        parent = load_parent(self.root, self.plan)
++        for field, value in (("config", dict(self.cfg, steps=200)), ("assets", {"train": "other"}),
++                             ("architecture", {"world_model_backend": "different"})):
++            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "training semantics"):
++                contract = self.child_contract()
++                contract[field] = value
++                migration_lineage(parent, contract, self.plan, [])
++        contract = self.child_contract()
++        contract["source_files"]["vlnbert/model.py"] = "changed"
++        with self.assertRaisesRegex(RuntimeError, "source changes"):
++            migration_lineage(parent, contract, self.plan, [])
++        contract = self.child_contract()
++        contract["runtime"]["matmul_tf32"] = True
++        with self.assertRaisesRegex(RuntimeError, "runtime changes"):
++            migration_lineage(parent, contract, self.plan, [])
++        malicious_plan = dict(self.plan, allowed_source_changes=["vlnbert/model.py"])
++        pre.write_json(self.plan_file, malicious_plan)
++        with self.assertRaisesRegex(RuntimeError, "cannot change model"):
++            read_plan(self.plan_file)
++
++    def test_resume_keeps_the_lineage_and_rejects_changed_plan_or_device(self):
++        parent = load_parent(self.root, self.plan)
++        child_contract = self.child_contract()
++        lineage = migration_lineage(parent, child_contract, self.plan, [])
++        identity = {"contract": dict(child_contract, migration=lineage)}
++        with patch("loop_pretrain_migration.accelerator_identity", return_value=[]):
++            self.assertEqual(resume_lineage(identity, self.plan_file), lineage)
++            pre.write_json(self.plan_file, dict(self.plan, experiment="another"))
++            with self.assertRaisesRegex(RuntimeError, "plan differs"):
++                resume_lineage(identity, self.plan_file)
++        with patch("loop_pretrain_migration.accelerator_identity", return_value=[{"name": "other"}]):
++            with self.assertRaisesRegex(RuntimeError, "accelerator differs"):
++                resume_lineage(identity)
++
++    def test_missing_optimizer_moments_or_changed_rng_stream_count_fails(self):
++        parent = load_parent(self.root, self.plan)
++        with self.assertRaisesRegex(RuntimeError, "RNG streams"):
++            migration_lineage(parent, self.child_contract(), self.plan, [{"name": "fake"}])
++        corrupt = copy.deepcopy(self.state)
++        corrupt["optimizer"]["state"].clear()
++        store = CheckpointStore(self.root / "checkpoints", Path(self.tmp.name) / "mirror")
++        checkpoint = store.save(corrupt, {"kind": "frozen-base-plus-all-trainable-weights"}, step=3)
++        snapshot = self.root / "checkpoints" / "snapshots" / checkpoint
++        self.plan["parent"].update(checkpoint_id=checkpoint, manifest_sha256=pre.sha(snapshot / "manifest.json"),
++                                   state_sha256=pre.sha(snapshot / "state.pt"))
++        with self.assertRaisesRegex(RuntimeError, "optimizer is incomplete"):
++            load_parent(self.root, self.plan)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_loop_pretrain_pipeline.py b/tests/test_loop_pretrain_pipeline.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..26d429cdc2f786ea45389017ba579c8a3682949c
+--- /dev/null
++++ b/tests/test_loop_pretrain_pipeline.py
+@@ -0,0 +1,92 @@
++import argparse
++import copy
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import Mock, patch
++
++import loop_pretrain_pipeline as pipeline
++from loop_pretrain_evaluate import Journal, SCHEMA, STAGES, json_sha, sha, validate_protocol
++
++
++def protocol(folder):
++    return dict(schema=SCHEMA, stages=STAGES, source_revision="fixed", config_sha256="fixed",
++        run_root=str(Path(folder)/"run"), backup_root=str(Path(folder)/"backup"),
++        asset_root=str(Path(folder)/"assets/R2R"), config_path=str(Path(folder)/"config.json"),
++        author_checkpoint={"path": "/author.pt", "sha256": "fixed", "epoch": 9501},
++        assets={"fixture": {"size": 1, "sha256": "fixed"}},
++        evaluation=dict(split="val_unseen", expected_instructions=2349, expected_scenes=11,
++            expected_tours=33, horizon=5, max_pairs=10, seed=0, batch_size=4),
++        authorization=dict(id="fixture-authorization", max_full_val_unseen=5), min_free_gib=4)
++
++
++class LoopPipelineTests(unittest.TestCase):
++    def test_protocol_refuses_changed_budget_or_navigation_conditions(self):
++        original = protocol("/fixture")
++        self.assertIs(validate_protocol(original), original)
++        for mutation in (lambda p:p["stages"].append(6000),
++                         lambda p:p["evaluation"].update(horizon=3),
++                         lambda p:p["evaluation"].update(seed=1),
++                         lambda p:p["authorization"].update(max_full_val_unseen=6),
++                         lambda p:p.update(min_free_gib=0)):
++            value = copy.deepcopy(original)
++            mutation(value)
++            with self.assertRaises(RuntimeError):
++                validate_protocol(value)
++
++    def test_training_command_is_strict_and_preserves_total_training_config(self):
++        cfg = protocol("/fixture")
++        command = pipeline.training_command(cfg, 2000)
++        self.assertIn("--require-resume", command)
++        self.assertEqual(command[command.index("--stop-after")+1], "2000")
++        self.assertNotIn("--steps", command)
++        bootstrap = pipeline.training_command(cfg, 1000, "/parent", "/plan.json")
++        self.assertIn("--migrate-parent", bootstrap)
++        self.assertNotIn("--require-resume", bootstrap)
++        with self.assertRaises(RuntimeError):
++            pipeline.training_command(cfg, 1000, "/parent", None)
++
++    def test_latest_step_checks_manifest_hash_and_mirrored_step(self):
++        with tempfile.TemporaryDirectory() as folder:
++            cfg = protocol(folder)
++            for key in ("run_root", "backup_root"):
++                root = Path(cfg[key])/"pretrain/checkpoints"
++                snapshot = root/"snapshots/fixture"
++                snapshot.mkdir(parents=True)
++                (snapshot/"manifest.json").write_text(json.dumps({"step": 300}))
++                (root/"refs.json").write_text(json.dumps({"latest": {"checkpoint_id": "fixture",
++                    "manifest_sha256": sha(snapshot/"manifest.json")}}))
++            self.assertEqual(pipeline.latest_step(cfg), 300)
++            (Path(cfg["run_root"])/"pretrain/checkpoints/snapshots/fixture/manifest.json").write_text('{"step":301}')
++            with self.assertRaisesRegex(RuntimeError, "SHA"):
++                pipeline.latest_step(cfg)
++
++    def test_restart_never_replays_consumed_evaluation_and_recovery_does_not_train(self):
++        with tempfile.TemporaryDirectory() as folder:
++            cfg = protocol(folder)
++            Path(cfg["run_root"]).mkdir()
++            journal = Journal(Path(folder)/"journal-a", Path(folder)/"journal-b", lambda: None)
++            # First access died during inference. Second has durable metrics and
++            # needs only its selection transaction recovered. Last three done.
++            journal.write_once("step-001000/started.json", {"step": 1000})
++            journal.write_once("step-002000/started.json", {"step": 2000})
++            journal.write_once("step-002000/measured.json", {"step": 2000})
++            for step in (3000, 4000, 5000):
++                journal.write_once(f"step-{step:06d}/result.json", dict(step=step,
++                    protocol_sha256=json_sha(cfg), metrics={"sr": 50.}, checkpoint_id="fixture"))
++            args = argparse.Namespace(protocol=Path(folder)/"protocol.json", migrate_parent=None, migration_plan=None)
++            with patch.object(pipeline, "load_protocol", return_value=cfg), \
++                 patch.object(pipeline, "storage", return_value=(Mock(), journal)), \
++                 patch.object(pipeline, "latest_step", return_value=5000), \
++                 patch.object(pipeline.subprocess, "run", return_value=Mock(returncode=0)) as run:
++                pipeline.run(args)
++            self.assertEqual(run.call_count, 1)
++            command = run.call_args.args[0]
++            self.assertIn("loop_pretrain_evaluate.py", command[2])
++            self.assertEqual(command[-1], "2000")
++            self.assertIsNotNone(journal.read("step-001000/failure.json"))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_wsl_storage_reserve.py b/tests/test_wsl_storage_reserve.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa867ca0f01466ea9de2bf09b796f3307a7138fd
+--- /dev/null
++++ b/tests/test_wsl_storage_reserve.py
+@@ -0,0 +1,35 @@
++"""The two loop filesystems share one host volume; reserve both writes there."""
++from pathlib import Path
++import unittest
++from unittest.mock import patch
++
++from colab_full_storage import FullStore
++
++
++class HostReserveTests(unittest.TestCase):
++    def store(self, available):
++        store = object.__new__(FullStore)
++        class Guard:
++            contract = {"host_volume": {"min_free_gib": 4}}
++            def __call__(self):
++                return {"host_free_bytes": available}
++        store.storage_guard = Guard()
++        store.local_dir = Path(".")
++        store.backup_dir = Path(".")
++        store.min_free_gib = 4
++        return store
++
++    def test_host_capacity_counts_two_checkpoint_copies(self):
++        with patch("colab_full_storage.space_guard") as loop_guard:
++            with self.assertRaisesRegex(RuntimeError, "Windows host reserve"):
++                self.store(5 * 2**30).check_space_for_pair(768 * 2**20)
++            loop_guard.assert_not_called()
++
++    def test_loop_reserves_still_checked_after_host_reserve(self):
++        with patch("colab_full_storage.space_guard") as loop_guard:
++            self.store(6 * 2**30).check_space_for_pair(768 * 2**20)
++            loop_guard.assert_called_once_with((Path("."), Path(".")), 4, 1536 * 2**20)
++
++
++if __name__ == "__main__":
++    unittest.main()

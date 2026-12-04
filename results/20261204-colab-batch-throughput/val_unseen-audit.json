@@ -1,0 +1,74 @@
+{
+  "unique_instructions": 2349,
+  "successes": 1820,
+  "oracle_successes": 1982,
+  "spl_sum": 1715.2895626822203,
+  "by_scene": {
+    "2azQ1b91cZZ": {
+      "n": 300,
+      "successes": 222,
+      "oracle_successes": 239,
+      "spl_sum": 207.19508132008232
+    },
+    "8194nk5LbLH": {
+      "n": 45,
+      "successes": 36,
+      "oracle_successes": 42,
+      "spl_sum": 31.200104439276064
+    },
+    "EU6Fwq7SyZv": {
+      "n": 192,
+      "successes": 158,
+      "oracle_successes": 169,
+      "spl_sum": 145.73094436302242
+    },
+    "QUCTc6BB5sX": {
+      "n": 279,
+      "successes": 215,
+      "oracle_successes": 233,
+      "spl_sum": 198.69968521146197
+    },
+    "TbHJrupSAjP": {
+      "n": 300,
+      "successes": 222,
+      "oracle_successes": 248,
+      "spl_sum": 209.1324837337651
+    },
+    "X7HyMhZNoso": {
+      "n": 294,
+      "successes": 252,
+      "oracle_successes": 266,
+      "spl_sum": 240.86979108893
+    },
+    "Z6MFQCViBuw": {
+      "n": 180,
+      "successes": 116,
+      "oracle_successes": 120,
+      "spl_sum": 111.10178783856962
+    },
+    "oLBMNvg9in8": {
+      "n": 300,
+      "successes": 247,
+      "oracle_successes": 274,
+      "spl_sum": 234.9192379683117
+    },
+    "pLe4wQe7qrG": {
+      "n": 18,
+      "successes": 9,
+      "oracle_successes": 10,
+      "spl_sum": 7.139020590962202
+    },
+    "x8F5xyUWy9e": {
+      "n": 141,
+      "successes": 97,
+      "oracle_successes": 109,
+      "spl_sum": 91.20316619119667
+    },
+    "zsNo4HB9uLZ": {
+      "n": 300,
+      "successes": 246,
+      "oracle_successes": 272,
+      "spl_sum": 238.09825993664217
+    }
+  }
+}

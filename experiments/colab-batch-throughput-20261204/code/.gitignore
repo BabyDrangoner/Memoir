@@ -1,0 +1,7 @@
+.venv/
+runtime/
+kit/Memoir/
+kit/datasets/
+kit/weights/
+__pycache__/
+run/

@@ -1,0 +1,157 @@
+{
+  "batches": [
+    2,
+    4,
+    8
+  ],
+  "metric": "fastest successful larger batch by median unique instructions/s through first coverage; tie smaller batch",
+  "n": 76,
+  "repeats": 2,
+  "seed": 0,
+  "errors": {},
+  "per_batch": {
+    "2": {
+      "throughputs": [
+        1.4661071368165632,
+        1.4212040622172
+      ],
+      "median_unique_per_s": 1.4436555995168816,
+      "median_full_native_unique_per_s": 1.179656718593991,
+      "max_reserved_mib": 1212.0,
+      "median_first_coverage_wall_s": 52.65687042749994,
+      "median_full_native_wall_s": 64.43226928750005,
+      "full_native_counts": [
+        {
+          "returned": 93,
+          "duplicates": 17,
+          "padded_slots": 13
+        },
+        {
+          "returned": 93,
+          "duplicates": 17,
+          "padded_slots": 13
+        }
+      ],
+      "train_sr": [
+        89.47368421052632,
+        89.47368421052632
+      ],
+      "train_spl": [
+        83.03441126003189,
+        83.03441126003189
+      ],
+      "batch2_trajectory_comparisons": [
+        {
+          "changed_trajectories": 0,
+          "changed_endpoints": 0,
+          "rescued": 0,
+          "harmed": 0
+        },
+        {
+          "changed_trajectories": 0,
+          "changed_endpoints": 0,
+          "rescued": 0,
+          "harmed": 0
+        }
+      ],
+      "reproducible_within_batch": true,
+      "speedup_over_b2": 1.0
+    },
+    "4": {
+      "throughputs": [
+        2.2717437914295386,
+        2.275594303585424
+      ],
+      "median_unique_per_s": 2.2736690475074814,
+      "median_full_native_unique_per_s": 1.5863199203606606,
+      "max_reserved_mib": 1244.0,
+      "median_first_coverage_wall_s": 33.426172809000036,
+      "median_full_native_wall_s": 47.9096581765001,
+      "full_native_counts": [
+        {
+          "returned": 112,
+          "duplicates": 36,
+          "padded_slots": 28
+        },
+        {
+          "returned": 112,
+          "duplicates": 36,
+          "padded_slots": 28
+        }
+      ],
+      "train_sr": [
+        88.1578947368421,
+        88.1578947368421
+      ],
+      "train_spl": [
+        82.21151357506335,
+        82.21151357506335
+      ],
+      "batch2_trajectory_comparisons": [
+        {
+          "changed_trajectories": 2,
+          "changed_endpoints": 1,
+          "rescued": 0,
+          "harmed": 1
+        },
+        {
+          "changed_trajectories": 2,
+          "changed_endpoints": 1,
+          "rescued": 0,
+          "harmed": 1
+        }
+      ],
+      "reproducible_within_batch": true,
+      "speedup_over_b2": 1.5749386822372062
+    },
+    "8": {
+      "throughputs": [
+        3.215055972424947,
+        3.4190935577303088
+      ],
+      "median_unique_per_s": 3.3170747650776278,
+      "median_full_native_unique_per_s": 1.643587364118206,
+      "max_reserved_mib": 1278.0,
+      "median_first_coverage_wall_s": 22.933446670999956,
+      "median_full_native_wall_s": 46.24511650199997,
+      "full_native_counts": [
+        {
+          "returned": 152,
+          "duplicates": 76,
+          "padded_slots": 56
+        },
+        {
+          "returned": 152,
+          "duplicates": 76,
+          "padded_slots": 56
+        }
+      ],
+      "train_sr": [
+        89.47368421052632,
+        89.47368421052632
+      ],
+      "train_spl": [
+        82.99565625390653,
+        82.99565625390653
+      ],
+      "batch2_trajectory_comparisons": [
+        {
+          "changed_trajectories": 5,
+          "changed_endpoints": 3,
+          "rescued": 0,
+          "harmed": 0
+        },
+        {
+          "changed_trajectories": 5,
+          "changed_endpoints": 3,
+          "rescued": 0,
+          "harmed": 0
+        }
+      ],
+      "reproducible_within_batch": true,
+      "speedup_over_b2": 2.2976911987787703
+    }
+  },
+  "overall_fastest_batch": 8,
+  "selected_batch": 8
+}

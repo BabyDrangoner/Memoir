@@ -1,5 +1,9 @@
 # Memoir 实验结果
 
+## Colab T4 上的评测速度与 val_unseen 成绩
+
+作者第 9,501 步检查点在 76 条固定训练指令上将 batch 从 2 调到 8，完整导航耗时从 64.43 秒降至 46.25 秒。用 batch 8 跑完全部 2,349 条 val_unseen 指令耗时 16 分 19 秒，SR 为 77.48%，SPL 为 73.02%。[分档测速、导航结果与复核](20261204-colab-batch-throughput/README.md) · [复现代码](../experiments/colab-batch-throughput-20261204/code/README.md)
+
 ## Loop 预训练第 3,000 步导航评估
 
 在作者 IR2R 导航策略下，val_seen 的 SR / SPL 为 72.90% / 66.69%，val_unseen 为 77.74% / 73.20%。固定 seed 0 后，复测的 2,349 条 val_unseen 轨迹与首次评估逐条一致。[评估报告与指标复算](20261129-loop-best3000-validation/README.md)

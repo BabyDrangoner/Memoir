@@ -1,0 +1,47 @@
+{
+  "tag": "full-val-unseen",
+  "split": "val_unseen",
+  "batch": 8,
+  "seed": 0,
+  "n": 2349,
+  "tour_count": 33,
+  "tour_order_sha256": "77260987da44b71502663cceccc07263d8029889165101da265338916d0c2aba",
+  "unique_members_sha256": "c9125d50ace83677c689d4e4687437b16c37b871ab1f35efdc34ea675174b306",
+  "first_coverage": {
+    "wall_s": 979.3384500339998,
+    "cuda_stream_elapsed_s": 979.36425,
+    "batches": 500,
+    "returned": 2775,
+    "padded_slots": 1225,
+    "duplicates": 426,
+    "unique_instructions_per_s": 2.3985579244013646
+  },
+  "full_native": {
+    "wall_s": 979.3608887300002,
+    "cuda_stream_elapsed_s": 979.386625,
+    "unique_instructions_per_s": 2.3985029696724958,
+    "duplicates": 426,
+    "batches": 500,
+    "returned": 2775,
+    "padded_slots": 1225
+  },
+  "allocated_start_mib": 1040.4501953125,
+  "allocated_peak_mib": 1183.16455078125,
+  "reserved_peak_mib": 1426.0,
+  "prep_s": 3.0927661450000414,
+  "score_audit_s": 0.4541816450000624,
+  "metrics": {
+    "sr": 77.47977862920392,
+    "oracle_sr": 84.37633035334184,
+    "spl": 73.02211846241892,
+    "nDTW": 78.91878305315876,
+    "SDTW": 70.10244889737773,
+    "CLS": 77.58632051653103,
+    "action_steps": 5.08641975308642,
+    "steps": 5.450830140485313,
+    "lengths": 10.307413145366409,
+    "nav_error": 2.546622007028876,
+    "oracle_error": 1.5066144817470724
+  },
+  "audit_instructions": 2349
+}

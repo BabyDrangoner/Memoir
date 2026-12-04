@@ -1,0 +1,24 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7ef160d..2867eb8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ project(Matterport_Simulator CXX)
+-cmake_minimum_required(VERSION 2.8)
++cmake_minimum_required(VERSION 3.10)
+
+ option(OSMESA_RENDERING "Offscreen CPU rendering with OSMesa" OFF)
+ option(EGL_RENDERING "Offscreen GPU rendering with EGL" OFF)
+diff --git a/src/lib/NavGraph.cpp b/src/lib/NavGraph.cpp
+index ba55ad9..a0fd0b2 100644
+--- a/src/lib/NavGraph.cpp
++++ b/src/lib/NavGraph.cpp
+@@ -56,7 +56,7 @@ void NavGraph::Location::loadCubemapImages() {
+     }
+     if (includeDepth) {
+         // 16 bit grayscale images
+-        cv::Mat depth = cv::imread(skyboxDir + viewpointId + "_skybox_depth_small.png", CV_LOAD_IMAGE_ANYDEPTH);
++        cv::Mat depth = cv::imread(skyboxDir + viewpointId + "_skybox_depth_small.png", cv::IMREAD_ANYDEPTH);
+         w = depth.cols/6;
+         h = depth.rows;
+         xposD = depth(cv::Rect(2*w, 0, w, h));

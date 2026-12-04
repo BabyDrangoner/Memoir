@@ -1,0 +1,50 @@
+{
+  "model": "author",
+  "adapter_identity": {
+    "model": "author",
+    "checkpoint_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d",
+    "donors": {
+      "author_tssm_checkpoint_file_sha256": "8c91d263e806ca0e478fdb13d0a8489576fd3d4bd82d313de277e87c6dcb109d"
+    },
+    "feature_sha256": "35b6e1658f2283df15caa8b01e5f2be32ff59f9cc314721fceafbf88dec4b983",
+    "source_commit": "b2010464ace2b14bb57539f1bdf4488971ae4c54",
+    "source_manifest_sha256": "6aa6238aa5751c538d5601bd70b916864a7119dfb8ba808b77491eb3bbbe88ee",
+    "tours_sha256": "0ef3b8582e4389a800a4eabc37b81cc15486f86bccd748d168e0270015a49125",
+    "horizon": 5,
+    "max_pairs": 10,
+    "feedback": "argmax",
+    "numerics": {
+      "deterministic_algorithms": true,
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false,
+      "matmul_tf32": false,
+      "cudnn_tf32": false,
+      "cublas_workspace_config": ":4096:8"
+    },
+    "dataset_revision": "4fb5ed6685645065b5cf637b6b2239183471c856"
+  },
+  "bench_sha256": "30707b064d70cf037ab27a32912974eb27f489e61b9d68b213f5907549c8d1a7",
+  "adapter_file_sha256": "c3733eab8351a010da40725443963a3e48e3bb2936a9cd9085729f8590049309",
+  "device": {
+    "name": "Tesla T4",
+    "total_memory_mib": 14912.6875,
+    "capability": [
+      7,
+      5
+    ],
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "threads": 1
+  },
+  "model_description": "Released Memoir TSSM, IR2R update 9501",
+  "access_id": "S0018",
+  "archive_sha256": {
+    "identity.json": "0a07fa5df5dd56662b2677b22dd95939878ec6e1643dc1ce1364e37287a1ccef",
+    "training/comparison.json": "a0e3fde5a38c16562645ae7b588224313400ce4b24a568208a6857a176e679fc",
+    "training/roster.json": "9a4fbc0fbc4a67ca4eaadc3547283b05c5681514fc9bac350e243cecdafd4c3b",
+    "val_unseen/plan.json": "ee431692f453433118906d66a25e6a493a938546693e39203bf10b5a14bf6549",
+    "val_unseen/run/result.json": "27bf64528607f1040150ccecb62ba24a7c83a4709bb3ea1986593d58f00e7d16",
+    "val_unseen/run/predictions.json": "d99bfed49324f851205056c5d5ba08b144c5e9c517c58556a98064721a4a0251",
+    "val_unseen/run/episodes.jsonl": "adbe3dffb852dac1b4433bf9f6652e326ced5313863add5b2fd23270ab0bb94c"
+  }
+}
