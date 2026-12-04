@@ -1,0 +1,207 @@
+{
+  "split": "val_unseen",
+  "seed": 0,
+  "horizon": 5,
+  "max_pairs": 10,
+  "batch": 2,
+  "scans": 11,
+  "tours": 33,
+  "goal_radius_strict_m": 3,
+  "runs": {
+    "E8": {
+      "n": 2349,
+      "successes": 1831,
+      "ever_reached": 1999,
+      "reached_then_failed": 168,
+      "sr": 77.94806300553427,
+      "oracle_sr": 85.10004257130694,
+      "spl": 73.36790415804508
+    },
+    "U01": {
+      "n": 2349,
+      "successes": 1822,
+      "ever_reached": 2001,
+      "reached_then_failed": 179,
+      "sr": 77.56492124308217,
+      "oracle_sr": 85.18518518518519,
+      "spl": 73.40978743407021,
+      "access_id": "SR2-20261203-U01",
+      "method": "New STOP, two MOVE policies and conditional mean",
+      "paired_vs_e8": {
+        "rescued": 68,
+        "harmed": 77
+      },
+      "outcome_sha256": "0967c7dd317c6399abf84ee51d054ce9369c829071bc9a0dc09016fc372a4a14",
+      "artifact_sha256": {
+        "metrics.json": "8a42e5534179c1c915006b82a3774a988dca39181e22cef9df74e9b27753fb97",
+        "episodes.jsonl": "fdecd5b64efb816c7d66ec49c611fd74faea4c8166a1199aeacd27a9396071c2",
+        "predictions.json": "94d67ce1308f589e3fb96f70ec4329eed8fe38e8c621321531f68e9d9b79651f",
+        "complete.json": "1287e335408b030bcf75d752ffd8243ea53c2092fe5f7f0faddcd08d783479ad"
+      },
+      "method_sha256": "cf43fd551f19c2bb35ae45e32e165c6a1c2e91d852a2bde333e6a7abca449175",
+      "checkpoint_sha256": "955be0fdd08b06474eb6a2cb230d9d69b3ba92c382dfbaa5134291a1f8923526"
+    },
+    "U02": {
+      "n": 2349,
+      "successes": 1826,
+      "ever_reached": 2005,
+      "reached_then_failed": 179,
+      "sr": 77.73520647083865,
+      "oracle_sr": 85.35547041294167,
+      "spl": 73.51134776532628,
+      "access_id": "SR2-20261203-U02",
+      "method": "E8 STOP, two MOVE policies, native sampling",
+      "paired_vs_e8": {
+        "rescued": 65,
+        "harmed": 70
+      },
+      "outcome_sha256": "5c047add15fe6830023f24c1e03c29b58b56f978a00d1dea5e1509b7b82e2335",
+      "artifact_sha256": {
+        "metrics.json": "c6c449c5de3dfae8a0fd9aceefd12a72bdf5ec5cd22b2b757301a3f9f494b052",
+        "episodes.jsonl": "61cb5bc970d3d6cc983ceaf46be1a262a314c88c069bbe58a2abc2958dfd3844",
+        "predictions.json": "f84bd7d967c63b08ac7546b5ec87a9b6f261bad31ddb671048ab730dbfc33506",
+        "complete.json": "3c3ba555afe857942e16bc1d1420d58d09e80428b6cee53387cc81a90c5dd79e"
+      },
+      "method_sha256": "8f345f595dd7e30c831b3bacf27cd9f3771d5f07666b05d1de84603940416c07",
+      "checkpoint_sha256": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d"
+    },
+    "U03": {
+      "n": 2349,
+      "successes": 1837,
+      "ever_reached": 2007,
+      "reached_then_failed": 170,
+      "sr": 78.20349084716901,
+      "oracle_sr": 85.44061302681992,
+      "spl": 73.89579710454905,
+      "access_id": "SR2-20261203-U03",
+      "method": "Two world models fuse on identical menus",
+      "paired_vs_e8": {
+        "rescued": 57,
+        "harmed": 51
+      },
+      "outcome_sha256": "d02f2ac8ee7ccf5cb87d57a85c7d618ce263e4954a835d9a495223b9ac9fb083",
+      "artifact_sha256": {
+        "metrics.json": "0a01fd147279960f562f1db0f6524011d3b7ad15493c3854d3b0bf5c8bdcf0e3",
+        "episodes.jsonl": "d1e6d6ea2bce5bf814c3e240fd81444267db867da080b53f42f70a09702f4ccd",
+        "predictions.json": "bea4bdbb7dfcecfee4bd7d4ff446db7be86478724ae45b343a1a73004099713e",
+        "complete.json": "d39b916ed42e92b8446100c926ceef9cfb37a66a35070d2e50548dc12682d619"
+      },
+      "method_sha256": "f0fc43c6891212dfba00ecc8de81c169b377f0486773f78688a94f0117e52cbd",
+      "checkpoint_sha256": "c8a1ad600fbdd39821c900d57b584e6f80af6a2833d508f9a82758f162a89a19"
+    },
+    "U04": {
+      "n": 2349,
+      "successes": 1835,
+      "ever_reached": 1998,
+      "reached_then_failed": 163,
+      "sr": 78.11834823329076,
+      "oracle_sr": 85.05747126436782,
+      "spl": 74.16193866605792,
+      "access_id": "SR2-20261203-U04",
+      "method": "Two world models fuse on overlapping menus",
+      "paired_vs_e8": {
+        "rescued": 81,
+        "harmed": 77
+      },
+      "outcome_sha256": "0f1fcc2b801dea77ee689d4f901f1da69f5cf60db1d8b771cdeb10ec1b2a3239",
+      "artifact_sha256": {
+        "metrics.json": "ae6444c99f3b4d021a982b198de71174e97df0f822b6b5ae6dcd9bb060322891",
+        "episodes.jsonl": "ef7859159ec02d407df0e8f580528e00adc41e091d95693020851bd05866c427",
+        "predictions.json": "3867b831fcadbece29a36ea536d466a7abac1d3ce8d82df669fa2d5973c33203",
+        "complete.json": "1d94dfe90c60311368208ece6bfeddaae58930f537cc7d12bd3f77e7abc1b5b0"
+      },
+      "method_sha256": "2eb89891e61dc9bb8e5893d24804999a9f477e6d0d3b6a1e059fe29dc0709957",
+      "checkpoint_sha256": "c8a1ad600fbdd39821c900d57b584e6f80af6a2833d508f9a82758f162a89a19",
+      "paired_vs_u03": {
+        "rescued": 63,
+        "harmed": 65
+      }
+    },
+    "U05": {
+      "n": 2349,
+      "successes": 1830,
+      "ever_reached": 2013,
+      "reached_then_failed": 183,
+      "sr": 77.90549169859514,
+      "oracle_sr": 85.69604086845466,
+      "spl": 72.85345249912207,
+      "access_id": "SR2-20261203-U05",
+      "method": "One physical probe after a STOP disagreement",
+      "paired_vs_e8": {
+        "rescued": 57,
+        "harmed": 58
+      },
+      "outcome_sha256": "69e894cd20126d2d5ce2857b6bc00003b0695163fa8f51c2f31aca20549bf434",
+      "artifact_sha256": {
+        "metrics.json": "6cf2613c7a123f655aa6f8c6134646cd60977b4e787213406ae3564c9844cca2",
+        "episodes.jsonl": "91ea73c883f72807c0c60db593ff43a2cbb8f934ec9ae318fadc35e9aa5ad9ea",
+        "predictions.json": "3ddf952d2a45ed3b7da9e5e3c0e4a00fffe08cfa6230edf262c28434a486f4b1",
+        "complete.json": "24f8685aea8e390c412a56732ff7ad1e8aa04a04bfc6b1ce7011a0530b628318"
+      },
+      "method_sha256": "3a49dc1d9ff4c23f33d99eaca7b48848dcd00e575b87ef680e443a281ef88b3c",
+      "checkpoint_sha256": "c8a1ad600fbdd39821c900d57b584e6f80af6a2833d508f9a82758f162a89a19",
+      "paired_vs_u03": {
+        "rescued": 40,
+        "harmed": 47
+      }
+    },
+    "U06": {
+      "n": 2349,
+      "successes": 1827,
+      "ever_reached": 2006,
+      "reached_then_failed": 179,
+      "sr": 77.77777777777777,
+      "oracle_sr": 85.3980417198808,
+      "spl": 73.54807085563534,
+      "access_id": "SR2-20261203-U06",
+      "method": "Choose MOVE by the first physical edge",
+      "paired_vs_e8": {
+        "rescued": 83,
+        "harmed": 87
+      },
+      "outcome_sha256": "993d1ff23934536b6c4e1b2ee282f3e73ead7227f862a4da7f8931af8853be5a",
+      "artifact_sha256": {
+        "metrics.json": "a4fd505fc21d2eba70c5a78924fc452293c97f6e17111c908924e6737e121a18",
+        "episodes.jsonl": "60c764b709ee4f0c87ba35d632bb5189fbeb31969182b4f1fdad3654c9861f1f",
+        "predictions.json": "a32d454c95546197cab7c49268ee4d9d138d57628feb7ecdcf33eb1384b800d1",
+        "complete.json": "73a776e0636cc7d39d9c19f9ef10703b3e974fa2b9608c96bfc92afb7f95c02f"
+      },
+      "method_sha256": "3131cefb14e58f34fe427630592777c3dbabf5e03dddc108fe71127943fb6236",
+      "checkpoint_sha256": "c8a1ad600fbdd39821c900d57b584e6f80af6a2833d508f9a82758f162a89a19",
+      "paired_vs_u03": {
+        "rescued": 60,
+        "harmed": 70
+      }
+    },
+    "U07": {
+      "n": 2349,
+      "successes": 1849,
+      "ever_reached": 2071,
+      "reached_then_failed": 222,
+      "sr": 78.71434653043849,
+      "oracle_sr": 88.1651766709238,
+      "spl": 50.69283915827092,
+      "access_id": "SR2-20261204-U07",
+      "method": "Paid alternative route and terminal selection",
+      "paired_vs_e8": {
+        "rescued": 85,
+        "harmed": 67
+      },
+      "outcome_sha256": "b6b806c4fc0879c7786c82cf87977d7a0c171adb332ccad9deffad1e4b827de3",
+      "artifact_sha256": {
+        "predictions.json": "b93c652f47f0e81ae553a0530ff3d8f24d1df071127b0c464dc432678576dec7",
+        "episodes.jsonl": "08ff5123e00e7dbc057c283075c26544166f6e8eeb74b2b103d1734c76160d7a",
+        "metrics.json": "fa58c301f96b029984fb0cadaa46536f1d16247990a65d77d605715220bf44da",
+        "complete.json": "f2e2809cad0b60dd0366cdaaaad68dca8eea63d28a4048eef0daa799534324ca",
+        "execution.json": "e91b155c978f155eea4cd8e98202136ff72f2158a0e5fc97e2a8a1692752eda7",
+        "paid-traces.jsonl": "9b187fa4a36b4338081d692e6078596df0d0024e61db3c4bcf0f30c4e4e796b5"
+      },
+      "method_sha256": "fd4a3e3668c5eb1fe0767d589d5d3d3e9025a7885d5eed5fccf51476a10cb86c",
+      "checkpoint_sha256": "2dbad27201623ba611ebd0531a4dc2d48cb13b049ab168dcba1b51b4ac793f9d",
+      "paired_vs_u03": {
+        "rescued": 70,
+        "harmed": 58
+      }
+    }
+  }
+}

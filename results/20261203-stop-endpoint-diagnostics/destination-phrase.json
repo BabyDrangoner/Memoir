@@ -1,0 +1,69 @@
+{
+  "fit_n": 11136,
+  "dev_n": 2889,
+  "matched_panoramas": 5680,
+  "vocab": 2048,
+  "dev_nonempty_rows": 2888,
+  "memory": "one panormic observation mean of 36 CLIP views; no external text tower",
+  "route": "Loop6004 posttrain native, batch 2, cached train_dev, reverse actual trace on switch",
+  "outcomes": {
+    "native": {
+      "n": 2889,
+      "switched": 0,
+      "rescued": 0,
+      "harmed": 0,
+      "success": 2636,
+      "mixed": 2748,
+      "mixed_top_hit": 2636,
+      "rescuable": 112,
+      "failed_reachable_top_hit": 0,
+      "sr": 91.24264451367254,
+      "spl": 88.67252091316017,
+      "mean_length_m": 9.833960612321789,
+      "within_instruction_auc": 0.8758349959450769
+    },
+    "shuffled": {
+      "n": 2889,
+      "switched": 10,
+      "rescued": 4,
+      "harmed": 2,
+      "success": 2638,
+      "mixed": 2748,
+      "mixed_top_hit": 1172,
+      "rescuable": 112,
+      "failed_reachable_top_hit": 21,
+      "sr": 91.31187262028384,
+      "spl": 88.67652185146838,
+      "mean_length_m": 9.849110961011325,
+      "within_instruction_auc": 0.5195305784570708
+    },
+    "matched": {
+      "n": 2889,
+      "switched": 7,
+      "rescued": 3,
+      "harmed": 1,
+      "success": 2638,
+      "mixed": 2748,
+      "mixed_top_hit": 1850,
+      "rescuable": 112,
+      "failed_reachable_top_hit": 28,
+      "sr": 91.31187262028384,
+      "spl": 88.69401099298058,
+      "mean_length_m": 9.838094523740226,
+      "within_instruction_auc": 0.7204901219730192
+    }
+  },
+  "sha256": {
+    "R2R_train_enc.json": "7745f32c24e40b75107c11593ec768eb2b26a5ab784675346abef3c9edf46d5c",
+    "drama-split.json": "56933bcaa45d6340338f9c205dda9205269d993638f80c4a249056e7a6f1db71",
+    "tours_iVLN.json": "0ef3b8582e4389a800a4eabc37b81cc15486f86bccd748d168e0270015a49125",
+    "decisions.jsonl.gz": "75b31bd5692305a00084e3576d4cb4b62f8b95bf7e96d76c02ec52e121e7f6fd",
+    "episodes.jsonl": "06e57449ab61bdae8cd9c57f8b77a1b8615bc6810999231562029b0faf5c3af4",
+    "predictions.json": "ebffeb1d95f2c0180a327a44b00c9edf50069c47be28ff2060a6cb69196bee2a",
+    "design.json": "215152778e2e5e2dd63727cc7b908298d4aa2bb366c5624a1a77078bb3f09250",
+    "screen_phrase.py": "29dc60827209bda80f6a83fcc49947d40662c402b408ea60388468b4e95a51f2",
+    "projection.npz": "4c41c18bc05c460b2845b63a7acc09eaa84326a28eaf197a4416977dc38ca610"
+  },
+  "hdf5_sha_from_previous_full_asset_receipt": "35b6e1658f2283df15caa8b01e5f2be32ff59f9cc314721fceafbf88dec4b983",
+  "archive_sha256": "e7d2b7ee40bc96e2bd5b4e7eec909175eabbc2734dec183a4edb767e206d93be"
+}

@@ -1,0 +1,82 @@
+{
+  "probes": {
+    "outbound_m": 475.2614588342333,
+    "return_m": 188.10845430595066,
+    "charged_probe_m": 663.3699131401839,
+    "fallback_m": 0.0,
+    "rolled_back": 70,
+    "probed": 218,
+    "accepted": 148,
+    "declared": {
+      "probes": 218,
+      "rollbacks": 70,
+      "accepted": 148
+    }
+  },
+  "diagnostic": "S0017",
+  "navigation_runs": 0,
+  "groups": {
+    "accepted": {
+      "endpoint": {
+        "rescue": 4,
+        "harm": 15,
+        "both_success": 96,
+        "both_failure": 33,
+        "same": 129,
+        "net": -11
+      },
+      "closed_loop": {
+        "rescue": 8,
+        "harm": 16,
+        "both_success": 92,
+        "both_failure": 32,
+        "same": 124,
+        "net": -8
+      }
+    },
+    "rolled_back": {
+      "endpoint": {
+        "rescue": 10,
+        "harm": 13,
+        "both_success": 24,
+        "both_failure": 23,
+        "same": 47,
+        "net": -3
+      },
+      "closed_loop": {
+        "rescue": 1,
+        "harm": 0,
+        "both_success": 36,
+        "both_failure": 33,
+        "same": 69,
+        "net": 1
+      }
+    }
+  },
+  "full_closed_loop": {
+    "rescued": 40,
+    "harmed": 47
+  },
+  "paired_vs_u03": {
+    "delta_pp": {
+      "sr": -0.2979991485738651,
+      "spl": -1.0423446054269618,
+      "oracle_sr": 0.2554278416347415
+    },
+    "rescued": 40,
+    "harmed": 47,
+    "new_reaches": 34,
+    "lost_reaches": 28,
+    "ci95_pp": {
+      "sr": [
+        -0.8217770929635336,
+        0.2663115845539281
+      ],
+      "spl": [
+        -1.601213522497439,
+        -0.43092219034631274
+      ]
+    }
+  },
+  "endpoints_sha256": "f83d8e98cbbe8a0a669e126e4e3889014a7d1edf7d67e9bc63e193ff3f6f014e"
+}

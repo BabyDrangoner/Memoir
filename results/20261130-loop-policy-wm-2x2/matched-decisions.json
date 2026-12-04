@@ -1,0 +1,118 @@
+{
+  "schema": "loop-train-dev-matched-policy-decisions-v1",
+  "split": "train_dev",
+  "full_train_exposed": true,
+  "summarizer_sha256": "77688635c0d25e9c51de169baa68fa859eaa8347a6f2c911d9e7a49a92d6ed86",
+  "historical_validator_sha256": "9c07e7ab954e45d8718f67752bd2055b8bafe868da0d9cfe970a2d5d49903c54",
+  "unit": "decisions",
+  "definitions": [
+    "Compare two policies with a fixed world model on shared within-instruction high-level action/execution prefixes, matching current viewpoint and finite action menu, including the first divergent action. Later decisions after divergence are excluded.",
+    "STOP is policy argmax before fallback, including a STOP argmax even if a forced-end flag also applies. Exact goal is the reference endpoint; outside includes graph distance >=3m.",
+    "Junction: physical degree >=3, not exact goal, at least two finite adjacent directions, identical finite adjacent menu, same nonempty shortest-hop reference. Rank1 is among adjacent moves only and uses native tie breaking; it does not imply the model executed that move.",
+    "These conditional comparisons are descriptive. Identical within-instruction prefixes do not match hidden memory from earlier instructions or stochastic states across arms; these are not causal success contributions."
+  ],
+  "fixed_pretrain_wm": {
+    "author_arm": "author_pre",
+    "post6004_arm": "post_pre",
+    "input_proof": {
+      "author_pre": {
+        "trace_sha256": "2c5083cd34ec10b84479520feb5ddf8799724db754c5a99b9dbbd58a3f45cba4",
+        "observer_sha256": "d39027288135262ef18f4e98952f96faefd312d229aa43ce3c2a3614e08affa8",
+        "decision_rows": 17356
+      },
+      "post_pre": {
+        "trace_sha256": "d53b608a7a8e94975ea952f5ee87bbfba43981516695375af7b17f661c263bb1",
+        "observer_sha256": "d39027288135262ef18f4e98952f96faefd312d229aa43ce3c2a3614e08affa8",
+        "decision_rows": 17724
+      }
+    },
+    "instructions": 2889,
+    "matched_instructions": 1384,
+    "common_prefix_decisions": 14710,
+    "same_menu_decisions": 5401,
+    "excluded_different_finite_menu": 9309,
+    "exact_goal_policy_stop": {
+      "denominator": 706,
+      "author_count": 669,
+      "post6004_count": 652,
+      "author_pct": 94.75920679886686,
+      "post6004_pct": 92.35127478753542,
+      "delta_post_minus_author_pp": -2.407932011331445,
+      "author_yes_post_no": 30,
+      "author_no_post_yes": 13
+    },
+    "outside_or_at_3m_policy_stop": {
+      "denominator": 3525,
+      "author_count": 46,
+      "post6004_count": 37,
+      "author_pct": 1.3049645390070923,
+      "post6004_pct": 1.049645390070922,
+      "delta_post_minus_author_pp": -0.2553191489361702,
+      "author_yes_post_no": 14,
+      "author_no_post_yes": 5
+    },
+    "junction_shortest_adjacent_rank1": {
+      "denominator": 3617,
+      "author_count": 3263,
+      "post6004_count": 3287,
+      "author_pct": 90.21288360519767,
+      "post6004_pct": 90.87641692009953,
+      "delta_post_minus_author_pp": 0.6635333149018524,
+      "author_yes_post_no": 63,
+      "author_no_post_yes": 87
+    },
+    "junction_same_adjacent_menu_missing_reference": 70
+  },
+  "fixed_posttrain_wm": {
+    "author_arm": "author_post",
+    "post6004_arm": "post_post",
+    "input_proof": {
+      "author_post": {
+        "trace_sha256": "a9d02bdc8a1adcd2c0091d4776e5ac93071076a78b70447a7f3dde53275cc821",
+        "observer_sha256": "d39027288135262ef18f4e98952f96faefd312d229aa43ce3c2a3614e08affa8",
+        "decision_rows": 17421
+      },
+      "post_post": {
+        "trace_sha256": "75b31bd5692305a00084e3576d4cb4b62f8b95bf7e96d76c02ec52e121e7f6fd",
+        "observer_sha256": "d39027288135262ef18f4e98952f96faefd312d229aa43ce3c2a3614e08affa8",
+        "decision_rows": 17754
+      }
+    },
+    "instructions": 2889,
+    "matched_instructions": 1479,
+    "common_prefix_decisions": 14877,
+    "same_menu_decisions": 4220,
+    "excluded_different_finite_menu": 10657,
+    "exact_goal_policy_stop": {
+      "denominator": 446,
+      "author_count": 418,
+      "post6004_count": 407,
+      "author_pct": 93.72197309417041,
+      "post6004_pct": 91.25560538116592,
+      "delta_post_minus_author_pp": -2.4663677130044843,
+      "author_yes_post_no": 21,
+      "author_no_post_yes": 10
+    },
+    "outside_or_at_3m_policy_stop": {
+      "denominator": 2985,
+      "author_count": 34,
+      "post6004_count": 27,
+      "author_pct": 1.1390284757118927,
+      "post6004_pct": 0.9045226130653267,
+      "delta_post_minus_author_pp": -0.23450586264656617,
+      "author_yes_post_no": 12,
+      "author_no_post_yes": 5
+    },
+    "junction_shortest_adjacent_rank1": {
+      "denominator": 2873,
+      "author_count": 2556,
+      "post6004_count": 2558,
+      "author_pct": 88.96623738252697,
+      "post6004_pct": 89.03585102680125,
+      "delta_post_minus_author_pp": 0.06961364427427776,
+      "author_yes_post_no": 55,
+      "author_no_post_yes": 57
+    },
+    "junction_same_adjacent_menu_missing_reference": 57
+  }
+}

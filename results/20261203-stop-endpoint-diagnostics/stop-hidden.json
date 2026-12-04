@@ -1,0 +1,89 @@
+{
+  "train_scenes": {
+    "fit": 39,
+    "calibration": 10,
+    "train_dev": 12
+  },
+  "input_sha256": {
+    "cache": "69d65b1fa07452c488e836fdfbb479c9e7d2aa91dff44f1e855281204101ecbb",
+    "e8": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d",
+    "split": "56933bcaa45d6340338f9c205dda9205269d993638f80c4a249056e7a6f1db71",
+    "cache_loader": "f645158e3d2f2c3c37140aef58e5861b1101bf2dd8b8b39409afdfb41c872157",
+    "script": "a4d8666ac919a41f04785f77137da4ba4388def13bc34ed34a1268206a090408",
+    "design": "b10b5a6c4600ca5d3a237078b053e3cbd23ed304f6a5f75d583bc0c260dd6a09"
+  },
+  "selected": "menu_hidden",
+  "results": {
+    "menu": {
+      "threshold": 1.01,
+      "train_dev_at_selected_threshold": {
+        "n": 2889,
+        "known": 2888,
+        "eligible": 2881,
+        "candidate_queries": 14552,
+        "native_success": 2627,
+        "rescuable": 97,
+        "top_candidate_recovers_if_forced": 61,
+        "activated": 0,
+        "rescued": 0,
+        "harmed": 0,
+        "net": 0,
+        "delta_sr_pp_raw_denominator": 0.0,
+        "positive_scenes": 0,
+        "negative_scenes": 0
+      },
+      "train_dev_at_zero_threshold": {
+        "n": 2889,
+        "known": 2888,
+        "eligible": 2881,
+        "candidate_queries": 14552,
+        "native_success": 2627,
+        "rescuable": 97,
+        "top_candidate_recovers_if_forced": 61,
+        "activated": 4,
+        "rescued": 1,
+        "harmed": 0,
+        "net": 1,
+        "delta_sr_pp_raw_denominator": 0.034614053305642094,
+        "positive_scenes": 1,
+        "negative_scenes": 0
+      }
+    },
+    "menu_hidden": {
+      "threshold": 0.025,
+      "train_dev_at_selected_threshold": {
+        "n": 2889,
+        "known": 2888,
+        "eligible": 2881,
+        "candidate_queries": 14552,
+        "native_success": 2627,
+        "rescuable": 97,
+        "top_candidate_recovers_if_forced": 60,
+        "activated": 17,
+        "rescued": 3,
+        "harmed": 0,
+        "net": 3,
+        "delta_sr_pp_raw_denominator": 0.10384215991692627,
+        "positive_scenes": 3,
+        "negative_scenes": 0
+      },
+      "train_dev_at_zero_threshold": {
+        "n": 2889,
+        "known": 2888,
+        "eligible": 2881,
+        "candidate_queries": 14552,
+        "native_success": 2627,
+        "rescuable": 97,
+        "top_candidate_recovers_if_forced": 60,
+        "activated": 29,
+        "rescued": 7,
+        "harmed": 0,
+        "net": 7,
+        "delta_sr_pp_raw_denominator": 0.24229837313949462,
+        "positive_scenes": 6,
+        "negative_scenes": 0
+      }
+    }
+  },
+  "archive_sha256": "c8c4009870fe6957963bbdd09b781ebd23bf47b32d12731f4ae4588366d15a35"
+}

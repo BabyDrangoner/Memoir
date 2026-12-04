@@ -1,0 +1,787 @@
+{
+  "percent_metrics": [
+    "SR",
+    "SPL"
+  ],
+  "delta_unit": "percentage points",
+  "navigation": [
+    {
+      "method": "M1 joint",
+      "split": "train_dev",
+      "intervention": "enabled",
+      "episodes": 963,
+      "baseline": {
+        "SR": 90.75804776739356,
+        "SPL": 88.29145924833011
+      },
+      "candidate": {
+        "SR": 90.23883696780894,
+        "SPL": 87.85532922372914
+      },
+      "delta_pp": {
+        "SR": -0.5192107995846271,
+        "SPL": -0.4361300246009705
+      },
+      "rescued": 4,
+      "harmed": 9
+    },
+    {
+      "method": "M1 stop_only",
+      "split": "train_dev",
+      "intervention": "enabled",
+      "episodes": 963,
+      "baseline": {
+        "SR": 90.75804776739356,
+        "SPL": 88.29145924833011
+      },
+      "candidate": {
+        "SR": 90.75804776739356,
+        "SPL": 86.5974542943046
+      },
+      "delta_pp": {
+        "SR": 0.0,
+        "SPL": -1.694004954025516
+      },
+      "rescued": 18,
+      "harmed": 18
+    },
+    {
+      "method": "M2-A 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 76.33721759016578,
+        "SR": 81.31868131868131
+      },
+      "delta_pp": {
+        "SPL": -1.0461140177635428,
+        "SR": 0.5494505494505404
+      },
+      "rescued": 2,
+      "harmed": 1
+    },
+    {
+      "method": "M2-A 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 75.79950319528078,
+        "SR": 80.21978021978022
+      },
+      "delta_pp": {
+        "SPL": -1.5838284126485433,
+        "SR": -0.5494505494505546
+      },
+      "rescued": 0,
+      "harmed": 1
+    },
+    {
+      "method": "M2-A 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 77.22809897972382,
+        "SR": 80.76923076923077
+      },
+      "delta_pp": {
+        "SPL": -0.15523262820549633,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M2-B cal-region_only-tau-0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 69.24374832637986,
+        "SR": 70.32967032967034
+      },
+      "delta_pp": {
+        "SPL": -8.139583281549463,
+        "SR": -10.439560439560438
+      },
+      "rescued": 10,
+      "harmed": 29
+    },
+    {
+      "method": "M2-B cal-region_only-tau-0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 73.75923739586285,
+        "SR": 76.37362637362638
+      },
+      "delta_pp": {
+        "SPL": -3.624094212066467,
+        "SR": -4.395604395604394
+      },
+      "rescued": 5,
+      "harmed": 13
+    },
+    {
+      "method": "M2-B cal-region_only-tau-0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 77.46523178979382,
+        "SR": 80.76923076923077
+      },
+      "delta_pp": {
+        "SPL": 0.08190018186449777,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M2-B cal-utility-tau-0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 75.30659908717786,
+        "SR": 77.47252747252747
+      },
+      "delta_pp": {
+        "SPL": -2.076732520751463,
+        "SR": -3.296703296703299
+      },
+      "rescued": 4,
+      "harmed": 10
+    },
+    {
+      "method": "M2-B cal-utility-tau-0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 74.88900276490443,
+        "SR": 77.47252747252747
+      },
+      "delta_pp": {
+        "SPL": -2.4943288430248884,
+        "SR": -3.296703296703299
+      },
+      "rescued": 4,
+      "harmed": 10
+    },
+    {
+      "method": "M2-B cal-utility-tau-0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.38333160792932,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 77.21297620923988,
+        "SR": 80.76923076923077
+      },
+      "delta_pp": {
+        "SPL": -0.17035539868943772,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M3-A continue_keep_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 71.97802197802197,
+        "SPL": 69.4643967134525
+      },
+      "delta_pp": {
+        "SR": -8.791208791208803,
+        "SPL": -7.91893489447682
+      },
+      "rescued": 11,
+      "harmed": 27
+    },
+    {
+      "method": "M3-A continue_keep_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 75.82417582417582,
+        "SPL": 73.55153561856751
+      },
+      "delta_pp": {
+        "SR": -4.945054945054949,
+        "SPL": -3.831795989361808
+      },
+      "rescued": 8,
+      "harmed": 17
+    },
+    {
+      "method": "M3-A continue_keep_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.12087912087912,
+        "SPL": 75.71088402923453
+      },
+      "delta_pp": {
+        "SR": -1.6483516483516496,
+        "SPL": -1.6724475786947863
+      },
+      "rescued": 3,
+      "harmed": 6
+    },
+    {
+      "method": "M3-A continue_reject_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 71.97802197802197,
+        "SPL": 69.4643967134525
+      },
+      "delta_pp": {
+        "SR": -8.791208791208803,
+        "SPL": -7.91893489447682
+      },
+      "rescued": 11,
+      "harmed": 27
+    },
+    {
+      "method": "M3-A continue_reject_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 75.82417582417582,
+        "SPL": 73.55153561856751
+      },
+      "delta_pp": {
+        "SR": -4.945054945054949,
+        "SPL": -3.831795989361808
+      },
+      "rescued": 8,
+      "harmed": 17
+    },
+    {
+      "method": "M3-A continue_reject_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.12087912087912,
+        "SPL": 75.71088402923453
+      },
+      "delta_pp": {
+        "SR": -1.6483516483516496,
+        "SPL": -1.6724475786947863
+      },
+      "rescued": 3,
+      "harmed": 6
+    },
+    {
+      "method": "M4 region_only continue_keep_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 68.13186813186813,
+        "SPL": 65.1450050848775
+      },
+      "delta_pp": {
+        "SR": -12.637362637362642,
+        "SPL": -12.238326523051825
+      },
+      "rescued": 5,
+      "harmed": 28
+    },
+    {
+      "method": "M4 region_only continue_keep_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 72.52747252747253,
+        "SPL": 69.64616176096591
+      },
+      "delta_pp": {
+        "SR": -8.241758241758248,
+        "SPL": -7.737169846963411
+      },
+      "rescued": 4,
+      "harmed": 19
+    },
+    {
+      "method": "M4 region_only continue_keep_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.12087912087912,
+        "SPL": 75.85946957364702
+      },
+      "delta_pp": {
+        "SR": -1.6483516483516496,
+        "SPL": -1.5238620342823026
+      },
+      "rescued": 1,
+      "harmed": 4
+    },
+    {
+      "method": "M4 region_only continue_reject_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 68.13186813186813,
+        "SPL": 65.21574827305098
+      },
+      "delta_pp": {
+        "SR": -12.637362637362642,
+        "SPL": -12.167583334878344
+      },
+      "rescued": 6,
+      "harmed": 29
+    },
+    {
+      "method": "M4 region_only continue_reject_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 72.52747252747253,
+        "SPL": 69.64616176096591
+      },
+      "delta_pp": {
+        "SR": -8.241758241758248,
+        "SPL": -7.737169846963411
+      },
+      "rescued": 4,
+      "harmed": 19
+    },
+    {
+      "method": "M4 region_only continue_reject_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.12087912087912,
+        "SPL": 75.85946957364702
+      },
+      "delta_pp": {
+        "SR": -1.6483516483516496,
+        "SPL": -1.5238620342823026
+      },
+      "rescued": 1,
+      "harmed": 4
+    },
+    {
+      "method": "M4 region_attention continue_keep_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 67.58241758241758,
+        "SPL": 65.37047380223571
+      },
+      "delta_pp": {
+        "SR": -13.186813186813197,
+        "SPL": -12.012857805693613
+      },
+      "rescued": 7,
+      "harmed": 31
+    },
+    {
+      "method": "M4 region_attention continue_keep_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 75.27472527472527,
+        "SPL": 72.18998079920819
+      },
+      "delta_pp": {
+        "SR": -5.494505494505503,
+        "SPL": -5.193350808721135
+      },
+      "rescued": 4,
+      "harmed": 14
+    },
+    {
+      "method": "M4 region_attention continue_keep_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.67032967032966,
+        "SPL": 76.553304298104
+      },
+      "delta_pp": {
+        "SR": -1.0989010989011092,
+        "SPL": -0.8300273098253257
+      },
+      "rescued": 0,
+      "harmed": 2
+    },
+    {
+      "method": "M4 region_attention continue_reject_score 0.5",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 66.48351648351648,
+        "SPL": 64.65960299679845
+      },
+      "delta_pp": {
+        "SR": -14.285714285714292,
+        "SPL": -12.723728611130866
+      },
+      "rescued": 7,
+      "harmed": 33
+    },
+    {
+      "method": "M4 region_attention continue_reject_score 0.7",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 74.72527472527473,
+        "SPL": 72.11925312522521
+      },
+      "delta_pp": {
+        "SR": -6.043956043956044,
+        "SPL": -5.264078482704107
+      },
+      "rescued": 4,
+      "harmed": 15
+    },
+    {
+      "method": "M4 region_attention continue_reject_score 0.9",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SR": 80.76923076923077,
+        "SPL": 77.38333160792932
+      },
+      "candidate": {
+        "SR": 79.67032967032966,
+        "SPL": 76.553304298104
+      },
+      "delta_pp": {
+        "SR": -1.0989010989011092,
+        "SPL": -0.8300273098253257
+      },
+      "rescued": 0,
+      "harmed": 2
+    },
+    {
+      "method": "M2-A fallback",
+      "split": "train_dev",
+      "intervention": "disabled",
+      "episodes": 963,
+      "baseline": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "candidate": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "delta_pp": {
+        "SPL": 0.0,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M2-B fallback",
+      "split": "train_dev",
+      "intervention": "disabled",
+      "episodes": 963,
+      "baseline": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "candidate": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "delta_pp": {
+        "SPL": 0.0,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M3-A fallback",
+      "split": "train_dev",
+      "intervention": "disabled",
+      "episodes": 963,
+      "baseline": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "candidate": {
+        "SPL": 88.29145924833011,
+        "SR": 90.75804776739356
+      },
+      "delta_pp": {
+        "SPL": 0.0,
+        "SR": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M4 fallback",
+      "split": "train_dev",
+      "intervention": "disabled",
+      "episodes": 963,
+      "baseline": {
+        "SR": 90.75804776739356,
+        "SPL": 88.29145924833011
+      },
+      "candidate": {
+        "SR": 90.75804776739356,
+        "SPL": 88.29145924833011
+      },
+      "delta_pp": {
+        "SR": 0.0,
+        "SPL": 0.0
+      },
+      "rescued": 0,
+      "harmed": 0
+    },
+    {
+      "method": "M5 out-of-fold benefit head",
+      "split": "train_fit_47_houses",
+      "intervention": "enabled",
+      "episodes": 3530,
+      "baseline": {
+        "SPL": 86.86753164244074,
+        "SR": 89.91501416430594
+      },
+      "candidate": {
+        "SPL": 88.21209184911416,
+        "SR": 91.69971671388102
+      },
+      "delta_pp": {
+        "SPL": 1.344560206673421,
+        "SR": 1.7847025495750728
+      },
+      "rescued": 84,
+      "harmed": 21
+    },
+    {
+      "method": "M5 full-fit",
+      "split": "train_fit_calibration",
+      "intervention": "enabled",
+      "episodes": 182,
+      "baseline": {
+        "SPL": 77.3833316079293,
+        "SR": 80.76923076923077
+      },
+      "candidate": {
+        "SPL": 76.66573409809878,
+        "SR": 80.76923076923077
+      },
+      "delta_pp": {
+        "SPL": -0.7175975098305258,
+        "SR": 0.0
+      },
+      "rescued": 5,
+      "harmed": 5
+    },
+    {
+      "method": "M5 full-fit",
+      "split": "val_unseen",
+      "intervention": "enabled",
+      "episodes": 2349,
+      "baseline": {
+        "SR": 77.77777777777777,
+        "SPL": 73.29069025030483
+      },
+      "candidate": {
+        "SR": 77.39463601532567,
+        "SPL": 72.77015294585314
+      },
+      "delta_pp": {
+        "SR": -0.3831417624521073,
+        "SPL": -0.5205373044516949
+      },
+      "rescued": 32,
+      "harmed": 41
+    },
+    {
+      "method": "M5 benefit head trained with cross-fitted q",
+      "split": "train_fit_47_houses",
+      "intervention": "enabled",
+      "episodes": 3530,
+      "baseline": {
+        "SR": 89.91501416430594,
+        "SPL": 86.86753164244074
+      },
+      "candidate": {
+        "SR": 90.19830028328612,
+        "SPL": 86.6354262853051
+      },
+      "delta_pp": {
+        "SR": 0.28328611898017186,
+        "SPL": -0.2321053571356373
+      },
+      "rescued": 53,
+      "harmed": 43
+    }
+  ],
+  "matched_branch_diagnostic": {
+    "unique_states": 140,
+    "executed_branches": 280,
+    "by_executor": {
+      "continue_keep_score": {
+        "observations": 140,
+        "rescued": 23,
+        "harmed": 8,
+        "unchanged_success": 66,
+        "unchanged_failure": 43,
+        "spl_decreased": 73
+      },
+      "continue_reject_score": {
+        "observations": 140,
+        "rescued": 26,
+        "harmed": 17,
+        "unchanged_success": 57,
+        "unchanged_failure": 40,
+        "spl_decreased": 73
+      }
+    }
+  },
+  "source_report_sha256": {
+    "20261028-m1-reranker/comparison-summary.json": "6685df67ab6845f51bd8746e0084b310a056529f8bac8c4ba5eab4ad7837e3b8",
+    "20261030-m2a/cal-tau-0.5-comparison.json": "89188736b00051a50d87dfbcbbd32939db2a83fdc2f701d808d7c177b0cc9920",
+    "20261030-m2a/cal-tau-0.7-comparison.json": "4d800eaae2b0a2b30c2238acdbf899b4228cbea15857c392f11bef94753c3eb4",
+    "20261030-m2a/cal-tau-0.9-comparison.json": "988abab71712df1d62aa51be89c7dac42dbbe64d56326850883bbb773984cb9d",
+    "20261030-m2b/navigation-summary.json": "28e2ef40e7ef96c62606fd9b2d74fe65c54abac5b38633815878258d3ab5bead",
+    "20261030-m3/navigation-summary.json": "29ed74582552c6dd2ee58018c0e9c4ec94161f24da7e246ea4bcaf930017388b",
+    "20261030-m4/navigation-summary.json": "27059c77d09ceab44519cf9cdb33127b30a8a1fdbe4d1a224cab7596c0d88158",
+    "20261030-m2a/dev-comparison.json": "459a26c73fb19dcc9556027fc69c3a786cb63d204227cd3da0b4074d4fb15d01",
+    "20261030-m2b/dev-comparison.json": "4dce41fd4da806d42c8bdafc84c7929c0ddcb1ebb9acc211cd702b596abdd7df",
+    "20261031-m3b-complete/summary.json": "aaba596402be6334d7b4b8705bd297943a8039e27a4159d6c47f6d0efaf2cdd3",
+    "20261031-m5-oof/summary.json": "30b66d2cf7c5929d24bd6abdb9f8bbfc2e2e6ab8b42b8aad032a8380e7f40fd4",
+    "20261031-m5-calibration/summary.json": "84e52048eca9d9b2017e1384dc914f5364e362b3f496514a325962ef2f61a8e7",
+    "20261103-m5-val-unseen/summary.json": "b392de2c8d8ff9f6772ce911db48132b6d2eaf63d674375271d65b2bbceaa714",
+    "20261104-crossfit-q/navigation-summary.json": "602a28147ab195e473247d07bf65be05ad1cb6934eb58188523fc6e889a6428b"
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "split": "train_dev",
+  "study": "retrospective_full_train_diagnostic",
+  "arm_metrics": {
+    "author_pre": {
+      "instructions": 2889,
+      "entered_3m": 2674,
+      "successes": 2590,
+      "entered_final_out": 84,
+      "success_given_entry_pct": 96.8586387434555,
+      "sr": 89.65039806161302,
+      "spl": 87.44671781732436,
+      "oracle_sr": 92.55797853928695
+    },
+    "author_post": {
+      "instructions": 2889,
+      "entered_3m": 2700,
+      "successes": 2616,
+      "entered_final_out": 84,
+      "success_given_entry_pct": 96.88888888888889,
+      "sr": 90.55036344755972,
+      "spl": 88.28026302852382,
+      "oracle_sr": 93.45794392523365
+    },
+    "post_pre": {
+      "instructions": 2889,
+      "entered_3m": 2721,
+      "successes": 2624,
+      "entered_final_out": 97,
+      "success_given_entry_pct": 96.4351341418596,
+      "sr": 90.82727587400484,
+      "spl": 88.33010933420117,
+      "oracle_sr": 94.18483904465212
+    },
+    "post_post": {
+      "instructions": 2889,
+      "entered_3m": 2748,
+      "successes": 2636,
+      "entered_final_out": 112,
+      "success_given_entry_pct": 95.92430858806405,
+      "sr": 91.24264451367256,
+      "spl": 88.67252091316003,
+      "oracle_sr": 95.11941848390447
+    }
+  },
+  "contrasts": {
+    "policy_at_pre_wm": {
+      "label": "固定预训练世界模型，换策略",
+      "before": "author_pre",
+      "after": "post_pre",
+      "rescue": 116,
+      "harm": 82,
+      "stay_success": 2508,
+      "stay_failure": 183,
+      "sr": {
+        "delta_pp": 1.176877812391831,
+        "paired_scene_ci95_pp": [
+          0.4855926526061802,
+          2.0813036328445222
+        ]
+      },
+      "spl": {
+        "delta_pp": 0.8833915168768178,
+        "paired_scene_ci95_pp": [
+          -0.027405536488356426,
+          2.023793835785711
+        ]
+      },
+      "oracle_sr": {
+        "delta_pp": 1.6268605053651783,
+        "paired_scene_ci95_pp": [
+          1.0044362906115625,
+          2.336122733612273
+        ]
+      }
+    },
+    "policy_at_post_wm": {
+      "label": "固定后训练世界模型，换策略",
+      "before": "author_post",
+      "after": "post_post",
+      "rescue": 96,
+      "harm": 76,
+      "stay_success": 2540,
+      "stay_failure": 177,
+      "sr": {
+        "delta_pp": 0.6922810661128418,
+        "paired_scene_ci95_pp": [
+          0.07407184360699592,
+          1.282121879588839
+        ]
+      },
+      "spl": {
+        "delta_pp": 0.39225788463621347,
+        "paired_scene_ci95_pp": [
+          -0.34958337702354597,
+          1.2057919043247989
+        ]
+      },
+      "oracle_sr": {
+        "delta_pp": 1.6614745586708204,
+        "paired_scene_ci95_pp": [
+          0.9914285714285714,
+          2.2822463815977767
+        ]
+      }
+    },
+    "wm_at_author_policy": {
+      "label": "固定作者策略，换世界模型",
+      "before": "author_pre",
+      "after": "author_post",
+      "rescue": 54,
+      "harm": 28,
+      "stay_success": 2562,
+      "stay_failure": 245,
+      "sr": {
+        "delta_pp": 0.8999653859466944,
+        "paired_scene_ci95_pp": [
+          0.2204440116709246,
+          1.5566350475234292
+        ]
+      },
+      "spl": {
+        "delta_pp": 0.8335452111994673,
+        "paired_scene_ci95_pp": [
+          0.10644350635823094,
+          1.4823243246826192
+        ]
+      },
+      "oracle_sr": {
+        "delta_pp": 0.8999653859466944,
+        "paired_scene_ci95_pp": [
+          0.47961630695443647,
+          1.4171987116029212
+        ]
+      }
+    },
+    "wm_at_post_policy": {
+      "label": "固定后训练策略，换世界模型",
+      "before": "post_pre",
+      "after": "post_post",
+      "rescue": 40,
+      "harm": 28,
+      "stay_success": 2596,
+      "stay_failure": 225,
+      "sr": {
+        "delta_pp": 0.4153686396677051,
+        "paired_scene_ci95_pp": [
+          -0.04006530786201364,
+          0.8485312306740872
+        ]
+      },
+      "spl": {
+        "delta_pp": 0.34241157895886326,
+        "paired_scene_ci95_pp": [
+          -0.09555060780857992,
+          0.7825308570158839
+        ]
+      },
+      "oracle_sr": {
+        "delta_pp": 0.9345794392523364,
+        "paired_scene_ci95_pp": [
+          0.48579063085027646,
+          1.3888888888888888
+        ]
+      }
+    },
+    "full_change": {
+      "label": "同时换策略与世界模型",
+      "before": "author_pre",
+      "after": "post_post",
+      "rescue": 125,
+      "harm": 79,
+      "stay_success": 2511,
+      "stay_failure": 174,
+      "sr": {
+        "delta_pp": 1.592246452059536,
+        "paired_scene_ci95_pp": [
+          0.7515487115160318,
+          2.436685365451245
+        ]
+      },
+      "spl": {
+        "delta_pp": 1.2258030958356807,
+        "paired_scene_ci95_pp": [
+          0.2912018804209798,
+          2.3234890485958117
+        ]
+      },
+      "oracle_sr": {
+        "delta_pp": 2.561439944617515,
+        "paired_scene_ci95_pp": [
+          1.9894795541450978,
+          3.112065490923559
+        ]
+      }
+    }
+  },
+  "interaction": {
+    "sr": {
+      "delta_pp": -0.48459674627898924,
+      "paired_scene_ci95_pp": [
+        -1.1807708226193079,
+        0.13746059103692115
+      ]
+    },
+    "spl": {
+      "delta_pp": -0.4911336322406041,
+      "paired_scene_ci95_pp": [
+        -1.0999442090069271,
+        0.15917657348849906
+      ]
+    },
+    "oracle_sr": {
+      "delta_pp": 0.034614053305642094,
+      "paired_scene_ci95_pp": [
+        -0.7707182144585063,
+        0.6505200057171185
+      ]
+    }
+  },
+  "scans": [
+    "1pXnuDYAj8r",
+    "5LpN3gDmAk7",
+    "HxpKQynjfin",
+    "JeFG25nYj2p",
+    "JmbYfDe2QKZ",
+    "PuKPg4mmafe",
+    "V2XKFyX4ASd",
+    "VzqfbhrpDEA",
+    "e9zR4mvMWw7",
+    "r47D5H71a5s",
+    "rPc6DW4iMge",
+    "sT4fr6TAbpF"
+  ],
+  "cohort_sha256": "76928ad27d346bd95b5e4343cd63c88b6224ea091eebd293d4c1179a391804fc",
+  "invariants": {
+    "tour_schedule_sha256": "e3893d4a6e93a9fb9fca5badb8025de8a8decce0350a4c98d4317f7203268cb2",
+    "emitted_order_sha256": "282ddca1d05433b0f7430f6aff12d7eec32aa4f8120271a42750112226e54c73",
+    "partition_sha256_per_arm": {
+      "author_pre": {
+        "frozen_encoders": "ff638197fa0dedf5370d3be99726fbfcc77064217cd79d0f2c797bee62927afc",
+        "navigation": "4d117175d7ce052966707d790525bdc06b9854d84b4962a3f7cd47ccd12cf54a",
+        "world": "f802d004786c38f6a574090a39fe92873a6ecaa9883dfe577da264bea82486b2"
+      },
+      "author_post": {
+        "frozen_encoders": "ff638197fa0dedf5370d3be99726fbfcc77064217cd79d0f2c797bee62927afc",
+        "navigation": "4d117175d7ce052966707d790525bdc06b9854d84b4962a3f7cd47ccd12cf54a",
+        "world": "ad31cbd4ba495547e6e8605e4745bb7c4bbe54bf1538ac3af832eb596552f905"
+      },
+      "post_pre": {
+        "frozen_encoders": "ff638197fa0dedf5370d3be99726fbfcc77064217cd79d0f2c797bee62927afc",
+        "navigation": "f823103dcb49e735fe658485bc767ef9ccaecb9862f93f4789d0e1927568128d",
+        "world": "f802d004786c38f6a574090a39fe92873a6ecaa9883dfe577da264bea82486b2"
+      },
+      "post_post": {
+        "frozen_encoders": "ff638197fa0dedf5370d3be99726fbfcc77064217cd79d0f2c797bee62927afc",
+        "navigation": "f823103dcb49e735fe658485bc767ef9ccaecb9862f93f4789d0e1927568128d",
+        "world": "ad31cbd4ba495547e6e8605e4745bb7c4bbe54bf1538ac3af832eb596552f905"
+      }
+    },
+    "source_commit": "b2010464ace2b14bb57539f1bdf4488971ae4c54",
+    "experiment_id": "4b588daa623c869f5d3d39f68f0957ebd0425404f8d9aa507a7070fc99c2d479",
+    "split_sha256": "56933bcaa45d6340338f9c205dda9205269d993638f80c4a249056e7a6f1db71",
+    "batch_size": 2,
+    "horizon": 5,
+    "max_pairs": 10,
+    "env_seed": 0,
+    "eval_seed": 0,
+    "runtime": {
+      "bert_config": {
+        "json_sha256": "1d2be6bfc34adfc5303c6755da0209ca42e11b6573b6eac7d05b2ddce29e666a",
+        "sha256": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20"
+      },
+      "cublas_workspace": ":4096:8",
+      "cuda": "12.1",
+      "cudnn": 90100,
+      "cudnn_benchmark": false,
+      "cudnn_deterministic": true,
+      "cudnn_tf32": false,
+      "deterministic_algorithms": true,
+      "h5py": "3.16.0",
+      "matmul_tf32": false,
+      "mattersim": {
+        "sha256": "3e8b09122f6268565e435707b710942731d37ab8918692cedbd6eacb5d8dc794"
+      },
+      "numpy": "1.26.4",
+      "python": "3.11.16 (main, Aug 14 2026, 15:35:36) [Clang 22.1.3 ]",
+      "pythonhashseed": "0",
+      "torch": "2.5.1+cu121",
+      "transformers": "4.44.2"
+    },
+    "training_exposed": true
+  },
+  "input_sha256": {
+    "author_pre": {
+      "episodes.jsonl": "8775472fed9e49e90c606355f8cc855788690662f7ee0bd458e7f3c2acf94e48",
+      "metrics.json": "05fd1dfeeffd7c94422328ebfe68a4140c31f6198490bc485f54aec7ed7ce0ed",
+      "provenance.json": "ab5cfad778f50ffb0ee885b7b1c690d541a1376aff92fc6f1f917838eab2cb21"
+    },
+    "author_post": {
+      "episodes.jsonl": "c0c82fcabb2f5024e1eb20d76395173ec11ecae0579edef228ac415a12baa960",
+      "metrics.json": "2c0a1fa6fb4c523981ea4c80b217c9d4701644314958c7407b8ff4b3b8333426",
+      "provenance.json": "a7c5e38f860b9707e45fcb91267f5ece965665faadc1def1387e1c5673faf9fb"
+    },
+    "post_pre": {
+      "episodes.jsonl": "fc983d1db334059a641ccf36b073a7f462b07c6c314418caffb58b2f1a744aae",
+      "metrics.json": "2ac982d76fcc87ca6209b02b3e87561a73ec3869ad64e412134940152e7dc46b",
+      "provenance.json": "aaa6eb8a47fce98d3a249bfb827ba6198cd16177a6d8203f6dbdc5d80c7e0e02"
+    },
+    "post_post": {
+      "episodes.jsonl": "06e57449ab61bdae8cd9c57f8b77a1b8615bc6810999231562029b0faf5c3af4",
+      "metrics.json": "7436173a23ce76d64bafbd888450f7f9d442d6ea0fe45a9e7c36e7668b7cc67f",
+      "provenance.json": "4aa267074c9e5e69f64413352d60768be2cf7fec9a88a9b2dd3c6e424b8c302c"
+    }
+  },
+  "bootstrap": {
+    "unit": "scan",
+    "draws": 5000,
+    "seed": 0
+  }
+}

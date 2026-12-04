@@ -1,0 +1,203 @@
+{
+  "protocol_sha256": "beea07b4007dfb9a8bacca1fed487f0be73c24bd145f1b5d111b29d4fff2c925",
+  "base_source_commit": "b2010464ace2b14bb57539f1bdf4488971ae4c54",
+  "split": "val_unseen",
+  "seed": 0,
+  "horizon": 5,
+  "max_pairs": 10,
+  "eval_batch": 2,
+  "scores": {
+    "base": {
+      "n": 2349,
+      "sr": 77.52234993614304,
+      "spl": 72.20203103606465,
+      "oracle_sr": 85.61089825457641,
+      "success": 1821,
+      "reached": 2011,
+      "reached_then_failed": 190,
+      "retention": 90.55196419691696
+    },
+    "epoch8": {
+      "n": 2349,
+      "sr": 77.94806300553427,
+      "spl": 73.36790415804514,
+      "oracle_sr": 85.10004257130694,
+      "success": 1831,
+      "reached": 1999,
+      "reached_then_failed": 168,
+      "retention": 91.59579789894947
+    },
+    "epoch16": {
+      "n": 2349,
+      "sr": 77.94806300553427,
+      "spl": 73.85968463145359,
+      "oracle_sr": 85.0148999574287,
+      "success": 1831,
+      "reached": 1997,
+      "reached_then_failed": 166,
+      "retention": 91.68753129694542
+    }
+  },
+  "sources": {
+    "base": {
+      "episodes_sha256": "657c0b93fe1d0548ce422102edf550e9e85099233ddc8bdf920edf4f8bc94301",
+      "report_sha256": "1b9e1dfe081097c1019ddc37380c8ca5278980122de25c9f21f3c339ae315cd5",
+      "checkpoint_sha256": "0ff58edfc78023b68f7ebb785113d987d2ea1e1ff4a99ab920eeb5d33b0a8658"
+    },
+    "epoch8": {
+      "files_sha256": {
+        "complete.json": "9f687b98b1811022832a766b55e7822bee8556a36314191b69297b9a4f6927c6",
+        "episodes.jsonl": "8be306ff2c55d41295fc9df623a55948ef5b150d88c3f9c955f1ef4f47533866",
+        "metrics.json": "9b482cb5fbc7906c0df347ed6195fe68591b734a98c7f0aae99b3f0672d8fce2",
+        "predictions.json": "b45bf6acc38587f52ac6700b7d7db22f06289a2e5ef604667ac50e4da166dabd"
+      },
+      "access_id": "STOP20261203-U01",
+      "adapter_sha256": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d",
+      "receipt_sha256": "dcb811bee2f5acbedf48219539e180e083b99087986e3d1550460ae4e3f752eb"
+    },
+    "epoch16": {
+      "files_sha256": {
+        "complete.json": "40dddbcd117483ed4288439ece3867038c5d411abe2e4a7bedfff620f54a2dc3",
+        "episodes.jsonl": "81871c5bb2e7b50ddefbe133803ba92dad5e479dc35d1ec2ea4a4cebe62cb80b",
+        "metrics.json": "7428503394a24ac7b4bd88d556826dc426127b094a285d383a401410e29ac386",
+        "predictions.json": "c2b4246f1460b8b2d59a6e973e4cfee20a7c7825dadd12d957d9cb4e5f7d6bf6"
+      },
+      "access_id": "STOP20261203-U02",
+      "adapter_sha256": "bedba37d14b0d0c251ff1f64387d5724af95f106e1d98f20fdfd36b42ebb273d",
+      "receipt_sha256": "92bac20c43d8628ef21b9f4e803cb5d2229afdd7c99445a1a3b2a8b3aabb7e08"
+    }
+  },
+  "paired": {
+    "base_to_epoch8": {
+      "delta_pp": {
+        "sr": 0.42571306939122167,
+        "spl": 1.165873121980482,
+        "oracle_sr": -0.5108556832694688,
+        "retention": 1.043833702032515
+      },
+      "rescued": 44,
+      "harmed": 34,
+      "new_reaches": 20,
+      "lost_reaches": 32,
+      "transitions": [
+        [
+          318,
+          3,
+          17
+        ],
+        [
+          6,
+          157,
+          27
+        ],
+        [
+          26,
+          8,
+          1787
+        ]
+      ],
+      "paired_scene_bootstrap_95pp": {
+        "sr": [
+          -0.6472491909385113,
+          1.431980906921241
+        ],
+        "spl": [
+          0.06528128166227552,
+          2.2062655837745844
+        ]
+      }
+    },
+    "epoch8_to_epoch16": {
+      "delta_pp": {
+        "sr": 0.0,
+        "spl": 0.4917804734084541,
+        "oracle_sr": -0.08514261387824718,
+        "retention": 0.09173339799595226
+      },
+      "rescued": 30,
+      "harmed": 30,
+      "new_reaches": 20,
+      "lost_reaches": 22,
+      "transitions": [
+        [
+          330,
+          1,
+          19
+        ],
+        [
+          2,
+          155,
+          11
+        ],
+        [
+          20,
+          10,
+          1801
+        ]
+      ],
+      "paired_scene_bootstrap_95pp": {
+        "sr": [
+          -0.40160642570281124,
+          0.3865979381443299
+        ],
+        "spl": [
+          0.14892052604745365,
+          0.8275659081973353
+        ]
+      }
+    },
+    "base_to_epoch16": {
+      "delta_pp": {
+        "sr": 0.42571306939122167,
+        "spl": 1.6576535953889362,
+        "oracle_sr": -0.595998297147716,
+        "retention": 1.1355671000284673
+      },
+      "rescued": 56,
+      "harmed": 46,
+      "new_reaches": 26,
+      "lost_reaches": 40,
+      "transitions": [
+        [
+          312,
+          4,
+          22
+        ],
+        [
+          8,
+          148,
+          34
+        ],
+        [
+          32,
+          14,
+          1775
+        ]
+      ],
+      "paired_scene_bootstrap_95pp": {
+        "sr": [
+          -0.6191950464396285,
+          1.423785594639866
+        ],
+        "spl": [
+          0.5711763575541001,
+          2.751481747304675
+        ]
+      }
+    }
+  },
+  "primary_comparison": "epoch8_to_epoch16",
+  "transition_labels": [
+    "never_reached",
+    "reached_then_failed",
+    "final_success"
+  ],
+  "bootstrap": {
+    "sample_unit": "scan",
+    "clusters": 11,
+    "replicates": 5000,
+    "seed": 0,
+    "unit": "percentage points"
+  },
+  "retained_epoch": 8
+}

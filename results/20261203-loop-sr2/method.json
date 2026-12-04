@@ -1,0 +1,84 @@
+{
+  "access_id": "SR2-20261203-U01",
+  "variant_id": "memoir-loop6004-sr2-guarded-mean-0p5-20261203",
+  "purpose": "One fixed full val_unseen navigation on the selected train-side method to measure the requested +2 pp SR over Loop 6004+E8.",
+  "sources": {
+    "policy/nav.py": "cf43fd551f19c2bb35ae45e32e165c6a1c2e91d852a2bde333e6a7abca449175",
+    "study/latent_readout.py": "8234b2fbb0008b9fdab81b6d19311835baa06c61c176c6efbef8a48d7bc5cf0d",
+    "policy/panels.json": "b5677bae5a1313a7d74e37f5bdb106d39d2d682d07edfb544cad9719852b735f",
+    "study/design.json": "c51648bf80ca57443a86e8c3bd08857eb7b490053993b33f1408441168d7ccbd",
+    "access/register.py": "132686ada7fb58d4ca059450b1a6b8d3a17a4e99ba5aaeff1319a377d4774861",
+    "study/freeze.py": "4e19bff14f5291ebb1a42c787fd0dd0779ece96615fbbbcf5210f0cf3a934d18",
+    "study/paired.py": "780c470472ee3af5ab219bf0836b043a1e65020814766ed22f65571cf00b72cb",
+    "study/dev_report.py": "eb841b7e0246eb3ef67c5b1253bda51004b98dd7567f2510bfd78c2674dd1b3d",
+    "study/official.sh": "c485e475205c07496f51b441b5bc7ef9e1eb3d82bbe1f579db1e7055bf609f4c",
+    "stopfit/guarded/train.py": "93aacddb685009cf1ea78056565657000d10699af3abc00fd7fd55e109085f66",
+    "stopfit/guarded/selection.json": "42e3e534dd97c5eba5c0df844f1e97cf7afabfb9c25515b1219c93ef4aadee2e"
+  },
+  "base_tensor_sha256": "1d61693c0732db6b09f4223f1b426f128edde8b74bd99aa5f2393de93a039de6",
+  "source_commit": "b2010464ace2b14bb57539f1bdf4488971ae4c54",
+  "composition_receipt_sha256": "719ca0c4b00b7cd0b34bcce21013365e0c9d57a9e35cdebf9a6df3f565c09be7",
+  "current_episode_reference": "STOP20261203-U01",
+  "full_refit": true,
+  "adapter_sha256": "955be0fdd08b06474eb6a2cb230d9d69b3ba92c382dfbaa5134291a1f8923526",
+  "alpha": 0.5,
+  "sampling": "mean",
+  "split": "val_unseen",
+  "seed": 0,
+  "horizon": 5,
+  "max_pairs": 10,
+  "batch_size": 2,
+  "episodes": 2349,
+  "training_evidence": {
+    "discovery": {
+      "report_sha256": "8883a04364cf231b8595661bc29800313a09713fb2272067ea05f4b3003075ec",
+      "baseline_sha256": "b761feb1ba87f009f0ffc2cff90cfb640cde287c5bd8397f86daf4542797d763",
+      "outcomes": {
+        "rescued": 15,
+        "harmed": 3,
+        "success": 439,
+        "reached": 449,
+        "new_reaches": 8,
+        "lost_reaches": 3,
+        "base_success": 427,
+        "base_reached": 444,
+        "n": 477,
+        "sr": 92.0335429769392,
+        "spl": 89.48101398214656,
+        "dsr": 2.5157232704402515,
+        "dspl": 1.8545551767557389,
+        "oracle_sr": 94.12997903563941
+      }
+    },
+    "confirm": {
+      "report_sha256": "e0d6bba0f18381b1c43b985f7398280e34e226e219824e7dbd05edf078102975",
+      "baseline_sha256": "aec31d2e15c90f6838ccfd7c9d32f1651a58dda9a508ce785d5ebeb34b3bdf6b",
+      "outcomes": {
+        "rescued": 12,
+        "harmed": 4,
+        "success": 448,
+        "reached": 462,
+        "new_reaches": 11,
+        "lost_reaches": 3,
+        "base_success": 440,
+        "base_reached": 454,
+        "n": 486,
+        "sr": 92.18106995884774,
+        "spl": 89.67192923465001,
+        "dsr": 1.646090534979424,
+        "dspl": 1.4434312811465875,
+        "oracle_sr": 95.06172839506173
+      }
+    }
+  },
+  "eligible_arms": [
+    "e8-mean-0.5",
+    "e8-native-0.5",
+    "guarded-mean-0.5",
+    "guarded-native-0.5"
+  ],
+  "ranking": "Require gains in SR and nonnegative SPL on both train panels. Rank by combined successes, then combined SPL, then weakest-panel SR gain.",
+  "author_scorer_file_sha256": "e623612f9622d6ac521eb2db668975edb7a9a24c159a1456fe2c6edef7525083",
+  "author_navigation_partition_sha256": "4d117175d7ce052966707d790525bdc06b9854d84b4962a3f7cd47ccd12cf54a",
+  "output": "official/SR2-20261203-U01"
+}

@@ -1,0 +1,749 @@
+{
+  "label": "E8＋双策略 MOVE",
+  "scores": {
+    "epoch8": {
+      "n": 2349,
+      "success": 1831,
+      "reached": 1999,
+      "reached_then_failed": 168,
+      "sr": 77.94806300553427,
+      "spl": 73.36790415804508,
+      "oracle_sr": 85.10004257130694
+    },
+    "epoch16": {
+      "n": 2349,
+      "success": 1831,
+      "reached": 1997,
+      "reached_then_failed": 166,
+      "sr": 77.94806300553427,
+      "spl": 73.85968463145358,
+      "oracle_sr": 85.0148999574287
+    },
+    "candidate": {
+      "n": 2349,
+      "success": 1826,
+      "reached": 2005,
+      "reached_then_failed": 179,
+      "sr": 77.73520647083865,
+      "spl": 73.51134776532628,
+      "oracle_sr": 85.35547041294167
+    }
+  },
+  "paired": {
+    "epoch8": {
+      "delta_pp": {
+        "sr": -0.21285653469561794,
+        "spl": 0.1434436072811991,
+        "oracle_sr": 0.2554278416347273
+      },
+      "rescued": 65,
+      "harmed": 70,
+      "new_reaches": 49,
+      "lost_reaches": 43,
+      "paired_scene_bootstrap_95pp": {
+        "sr": [
+          -1.1764705882352942,
+          1.0248901903367496
+        ],
+        "spl": [
+          -0.7289694018580056,
+          1.2691262119147282
+        ]
+      }
+    },
+    "epoch16": {
+      "delta_pp": {
+        "sr": -0.21285653469561794,
+        "spl": -0.34833686612729764,
+        "oracle_sr": 0.3405704555129745
+      },
+      "rescued": 65,
+      "harmed": 70,
+      "new_reaches": 52,
+      "lost_reaches": 44,
+      "paired_scene_bootstrap_95pp": {
+        "sr": [
+          -1.098556183301946,
+          0.8895131086142322
+        ],
+        "spl": [
+          -1.2367389064614456,
+          0.6763897372230798
+        ]
+      }
+    }
+  },
+  "scans": {
+    "2azQ1b91cZZ": {
+      "scores": {
+        "epoch8": {
+          "n": 300,
+          "success": 222,
+          "reached": 243,
+          "reached_then_failed": 21,
+          "sr": 74.0,
+          "spl": 67.61027253993322,
+          "oracle_sr": 81.0
+        },
+        "epoch16": {
+          "n": 300,
+          "success": 223,
+          "reached": 242,
+          "reached_then_failed": 19,
+          "sr": 74.33333333333333,
+          "spl": 68.25420783594105,
+          "oracle_sr": 80.66666666666667
+        },
+        "candidate": {
+          "n": 300,
+          "success": 218,
+          "reached": 241,
+          "reached_then_failed": 23,
+          "sr": 72.66666666666667,
+          "spl": 66.49359289255462,
+          "oracle_sr": 80.33333333333333
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -1.3333333333333286,
+            "spl": -1.1166796473786036,
+            "oracle_sr": -0.6666666666666714
+          },
+          "rescued": 7,
+          "harmed": 11,
+          "new_reaches": 5,
+          "lost_reaches": 7
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -1.6666666666666572,
+            "spl": -1.7606149433864289,
+            "oracle_sr": -0.3333333333333428
+          },
+          "rescued": 8,
+          "harmed": 13,
+          "new_reaches": 8,
+          "lost_reaches": 9
+        }
+      }
+    },
+    "8194nk5LbLH": {
+      "scores": {
+        "epoch8": {
+          "n": 45,
+          "success": 33,
+          "reached": 42,
+          "reached_then_failed": 9,
+          "sr": 73.33333333333333,
+          "spl": 65.19816546408126,
+          "oracle_sr": 93.33333333333333
+        },
+        "epoch16": {
+          "n": 45,
+          "success": 33,
+          "reached": 41,
+          "reached_then_failed": 8,
+          "sr": 73.33333333333333,
+          "spl": 65.67612831621474,
+          "oracle_sr": 91.11111111111111
+        },
+        "candidate": {
+          "n": 45,
+          "success": 35,
+          "reached": 42,
+          "reached_then_failed": 7,
+          "sr": 77.77777777777777,
+          "spl": 68.61710728484042,
+          "oracle_sr": 93.33333333333333
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": 4.444444444444443,
+            "spl": 3.4189418207591586,
+            "oracle_sr": 0.0
+          },
+          "rescued": 2,
+          "harmed": 0,
+          "new_reaches": 0,
+          "lost_reaches": 0
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": 4.444444444444443,
+            "spl": 2.9409789686256715,
+            "oracle_sr": 2.2222222222222143
+          },
+          "rescued": 2,
+          "harmed": 0,
+          "new_reaches": 1,
+          "lost_reaches": 0
+        }
+      }
+    },
+    "EU6Fwq7SyZv": {
+      "scores": {
+        "epoch8": {
+          "n": 192,
+          "success": 163,
+          "reached": 172,
+          "reached_then_failed": 9,
+          "sr": 84.89583333333333,
+          "spl": 79.43797140709391,
+          "oracle_sr": 89.58333333333333
+        },
+        "epoch16": {
+          "n": 192,
+          "success": 163,
+          "reached": 172,
+          "reached_then_failed": 9,
+          "sr": 84.89583333333333,
+          "spl": 79.84589954185638,
+          "oracle_sr": 89.58333333333333
+        },
+        "candidate": {
+          "n": 192,
+          "success": 158,
+          "reached": 168,
+          "reached_then_failed": 10,
+          "sr": 82.29166666666667,
+          "spl": 76.77363240179419,
+          "oracle_sr": 87.5
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -2.604166666666657,
+            "spl": -2.6643390052997233,
+            "oracle_sr": -2.0833333333333286
+          },
+          "rescued": 2,
+          "harmed": 7,
+          "new_reaches": 2,
+          "lost_reaches": 6
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -2.604166666666657,
+            "spl": -3.072267140062195,
+            "oracle_sr": -2.0833333333333286
+          },
+          "rescued": 2,
+          "harmed": 7,
+          "new_reaches": 2,
+          "lost_reaches": 6
+        }
+      }
+    },
+    "QUCTc6BB5sX": {
+      "scores": {
+        "epoch8": {
+          "n": 279,
+          "success": 208,
+          "reached": 234,
+          "reached_then_failed": 26,
+          "sr": 74.55197132616487,
+          "spl": 70.48657052708326,
+          "oracle_sr": 83.87096774193549
+        },
+        "epoch16": {
+          "n": 279,
+          "success": 210,
+          "reached": 234,
+          "reached_then_failed": 24,
+          "sr": 75.26881720430107,
+          "spl": 71.20664757849364,
+          "oracle_sr": 83.87096774193549
+        },
+        "candidate": {
+          "n": 279,
+          "success": 212,
+          "reached": 236,
+          "reached_then_failed": 24,
+          "sr": 75.98566308243727,
+          "spl": 71.65078899949759,
+          "oracle_sr": 84.58781362007169
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": 1.4336917562723954,
+            "spl": 1.1642184724143334,
+            "oracle_sr": 0.7168458781361977
+          },
+          "rescued": 9,
+          "harmed": 5,
+          "new_reaches": 5,
+          "lost_reaches": 3
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": 0.7168458781361977,
+            "spl": 0.44414142100394827,
+            "oracle_sr": 0.7168458781361977
+          },
+          "rescued": 9,
+          "harmed": 7,
+          "new_reaches": 5,
+          "lost_reaches": 3
+        }
+      }
+    },
+    "TbHJrupSAjP": {
+      "scores": {
+        "epoch8": {
+          "n": 300,
+          "success": 238,
+          "reached": 257,
+          "reached_then_failed": 19,
+          "sr": 79.33333333333333,
+          "spl": 72.46081075769953,
+          "oracle_sr": 85.66666666666667
+        },
+        "epoch16": {
+          "n": 300,
+          "success": 236,
+          "reached": 258,
+          "reached_then_failed": 22,
+          "sr": 78.66666666666667,
+          "spl": 72.7808528310197,
+          "oracle_sr": 86.0
+        },
+        "candidate": {
+          "n": 300,
+          "success": 234,
+          "reached": 256,
+          "reached_then_failed": 22,
+          "sr": 78.0,
+          "spl": 72.61795792605899,
+          "oracle_sr": 85.33333333333333
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -1.3333333333333286,
+            "spl": 0.15714716835945808,
+            "oracle_sr": -0.3333333333333428
+          },
+          "rescued": 13,
+          "harmed": 17,
+          "new_reaches": 10,
+          "lost_reaches": 11
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -0.6666666666666714,
+            "spl": -0.1628949049607087,
+            "oracle_sr": -0.6666666666666714
+          },
+          "rescued": 11,
+          "harmed": 13,
+          "new_reaches": 8,
+          "lost_reaches": 10
+        }
+      }
+    },
+    "X7HyMhZNoso": {
+      "scores": {
+        "epoch8": {
+          "n": 294,
+          "success": 252,
+          "reached": 269,
+          "reached_then_failed": 17,
+          "sr": 85.71428571428571,
+          "spl": 82.62557931014774,
+          "oracle_sr": 91.49659863945578
+        },
+        "epoch16": {
+          "n": 294,
+          "success": 251,
+          "reached": 269,
+          "reached_then_failed": 18,
+          "sr": 85.37414965986395,
+          "spl": 82.52211543339727,
+          "oracle_sr": 91.49659863945578
+        },
+        "candidate": {
+          "n": 294,
+          "success": 250,
+          "reached": 266,
+          "reached_then_failed": 16,
+          "sr": 85.03401360544218,
+          "spl": 81.85991734950953,
+          "oracle_sr": 90.47619047619048
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -0.6802721088435248,
+            "spl": -0.7656619606382122,
+            "oracle_sr": -1.0204081632653015
+          },
+          "rescued": 2,
+          "harmed": 4,
+          "new_reaches": 1,
+          "lost_reaches": 4
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -0.3401360544217624,
+            "spl": -0.6621980838877448,
+            "oracle_sr": -1.0204081632653015
+          },
+          "rescued": 2,
+          "harmed": 3,
+          "new_reaches": 1,
+          "lost_reaches": 4
+        }
+      }
+    },
+    "Z6MFQCViBuw": {
+      "scores": {
+        "epoch8": {
+          "n": 180,
+          "success": 118,
+          "reached": 119,
+          "reached_then_failed": 1,
+          "sr": 65.55555555555556,
+          "spl": 62.43328067008409,
+          "oracle_sr": 66.11111111111111
+        },
+        "epoch16": {
+          "n": 180,
+          "success": 119,
+          "reached": 121,
+          "reached_then_failed": 2,
+          "sr": 66.11111111111111,
+          "spl": 63.462968521960605,
+          "oracle_sr": 67.22222222222223
+        },
+        "candidate": {
+          "n": 180,
+          "success": 126,
+          "reached": 127,
+          "reached_then_failed": 1,
+          "sr": 70.0,
+          "spl": 67.12298033002361,
+          "oracle_sr": 70.55555555555556
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": 4.444444444444443,
+            "spl": 4.689699659939521,
+            "oracle_sr": 4.444444444444443
+          },
+          "rescued": 10,
+          "harmed": 2,
+          "new_reaches": 10,
+          "lost_reaches": 2
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": 3.8888888888888857,
+            "spl": 3.660011808063004,
+            "oracle_sr": 3.3333333333333286
+          },
+          "rescued": 11,
+          "harmed": 4,
+          "new_reaches": 10,
+          "lost_reaches": 4
+        }
+      }
+    },
+    "oLBMNvg9in8": {
+      "scores": {
+        "epoch8": {
+          "n": 300,
+          "success": 255,
+          "reached": 278,
+          "reached_then_failed": 23,
+          "sr": 85.0,
+          "spl": 81.02139923735461,
+          "oracle_sr": 92.66666666666667
+        },
+        "epoch16": {
+          "n": 300,
+          "success": 255,
+          "reached": 278,
+          "reached_then_failed": 23,
+          "sr": 85.0,
+          "spl": 82.10189597104427,
+          "oracle_sr": 92.66666666666667
+        },
+        "candidate": {
+          "n": 300,
+          "success": 250,
+          "reached": 277,
+          "reached_then_failed": 27,
+          "sr": 83.33333333333333,
+          "spl": 80.73601425132328,
+          "oracle_sr": 92.33333333333333
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -1.6666666666666714,
+            "spl": -0.2853849860313318,
+            "oracle_sr": -0.3333333333333428
+          },
+          "rescued": 5,
+          "harmed": 10,
+          "new_reaches": 3,
+          "lost_reaches": 4
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -1.6666666666666714,
+            "spl": -1.3658817197209885,
+            "oracle_sr": -0.3333333333333428
+          },
+          "rescued": 6,
+          "harmed": 11,
+          "new_reaches": 3,
+          "lost_reaches": 4
+        }
+      }
+    },
+    "pLe4wQe7qrG": {
+      "scores": {
+        "epoch8": {
+          "n": 18,
+          "success": 9,
+          "reached": 12,
+          "reached_then_failed": 3,
+          "sr": 50.0,
+          "spl": 32.19631058455765,
+          "oracle_sr": 66.66666666666667
+        },
+        "epoch16": {
+          "n": 18,
+          "success": 7,
+          "reached": 10,
+          "reached_then_failed": 3,
+          "sr": 38.888888888888886,
+          "spl": 30.597698569477796,
+          "oracle_sr": 55.55555555555556
+        },
+        "candidate": {
+          "n": 18,
+          "success": 8,
+          "reached": 11,
+          "reached_then_failed": 3,
+          "sr": 44.44444444444444,
+          "spl": 33.616084205431186,
+          "oracle_sr": 61.111111111111114
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": -5.555555555555557,
+            "spl": 1.419773620873535,
+            "oracle_sr": -5.555555555555557
+          },
+          "rescued": 1,
+          "harmed": 2,
+          "new_reaches": 0,
+          "lost_reaches": 1
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": 5.555555555555557,
+            "spl": 3.01838563595339,
+            "oracle_sr": 5.555555555555557
+          },
+          "rescued": 1,
+          "harmed": 0,
+          "new_reaches": 1,
+          "lost_reaches": 0
+        }
+      }
+    },
+    "x8F5xyUWy9e": {
+      "scores": {
+        "epoch8": {
+          "n": 141,
+          "success": 89,
+          "reached": 109,
+          "reached_then_failed": 20,
+          "sr": 63.12056737588652,
+          "spl": 60.74171012024692,
+          "oracle_sr": 77.30496453900709
+        },
+        "epoch16": {
+          "n": 141,
+          "success": 91,
+          "reached": 110,
+          "reached_then_failed": 19,
+          "sr": 64.53900709219859,
+          "spl": 62.28494299276841,
+          "oracle_sr": 78.01418439716312
+        },
+        "candidate": {
+          "n": 141,
+          "success": 90,
+          "reached": 112,
+          "reached_then_failed": 22,
+          "sr": 63.829787234042556,
+          "spl": 60.96335719162661,
+          "oracle_sr": 79.43262411347517
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": 0.7092198581560325,
+            "spl": 0.2216470713796923,
+            "oracle_sr": 2.1276595744680833
+          },
+          "rescued": 6,
+          "harmed": 5,
+          "new_reaches": 5,
+          "lost_reaches": 2
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": -0.7092198581560325,
+            "spl": -1.3215858011417936,
+            "oracle_sr": 1.4184397163120508
+          },
+          "rescued": 5,
+          "harmed": 6,
+          "new_reaches": 4,
+          "lost_reaches": 2
+        }
+      }
+    },
+    "zsNo4HB9uLZ": {
+      "scores": {
+        "epoch8": {
+          "n": 300,
+          "success": 244,
+          "reached": 264,
+          "reached_then_failed": 20,
+          "sr": 81.33333333333333,
+          "spl": 78.29225139458103,
+          "oracle_sr": 88.0
+        },
+        "epoch16": {
+          "n": 300,
+          "success": 243,
+          "reached": 262,
+          "reached_then_failed": 19,
+          "sr": 81.0,
+          "spl": 77.95015746538147,
+          "oracle_sr": 87.33333333333333
+        },
+        "candidate": {
+          "n": 300,
+          "success": 245,
+          "reached": 269,
+          "reached_then_failed": 24,
+          "sr": 81.66666666666667,
+          "spl": 78.51711320023685,
+          "oracle_sr": 89.66666666666667
+        }
+      },
+      "paired": {
+        "epoch8": {
+          "delta_pp": {
+            "sr": 0.3333333333333428,
+            "spl": 0.22486180565582004,
+            "oracle_sr": 1.6666666666666714
+          },
+          "rescued": 8,
+          "harmed": 7,
+          "new_reaches": 8,
+          "lost_reaches": 3
+        },
+        "epoch16": {
+          "delta_pp": {
+            "sr": 0.6666666666666714,
+            "spl": 0.5669557348553838,
+            "oracle_sr": 2.333333333333343
+          },
+          "rescued": 8,
+          "harmed": 6,
+          "new_reaches": 9,
+          "lost_reaches": 2
+        }
+      }
+    }
+  },
+  "sources": {
+    "epoch8": {
+      "files_sha256": {
+        "complete.json": "9f687b98b1811022832a766b55e7822bee8556a36314191b69297b9a4f6927c6",
+        "episodes.jsonl": "8be306ff2c55d41295fc9df623a55948ef5b150d88c3f9c955f1ef4f47533866",
+        "metrics.json": "9b482cb5fbc7906c0df347ed6195fe68591b734a98c7f0aae99b3f0672d8fce2",
+        "predictions.json": "b45bf6acc38587f52ac6700b7d7db22f06289a2e5ef604667ac50e4da166dabd"
+      },
+      "access_id": "STOP20261203-U01",
+      "adapter_sha256": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d",
+      "receipt_sha256": "dcb811bee2f5acbedf48219539e180e083b99087986e3d1550460ae4e3f752eb"
+    },
+    "epoch16": {
+      "files_sha256": {
+        "complete.json": "40dddbcd117483ed4288439ece3867038c5d411abe2e4a7bedfff620f54a2dc3",
+        "episodes.jsonl": "81871c5bb2e7b50ddefbe133803ba92dad5e479dc35d1ec2ea4a4cebe62cb80b",
+        "metrics.json": "7428503394a24ac7b4bd88d556826dc426127b094a285d383a401410e29ac386",
+        "predictions.json": "c2b4246f1460b8b2d59a6e973e4cfee20a7c7825dadd12d957d9cb4e5f7d6bf6"
+      },
+      "access_id": "STOP20261203-U02",
+      "adapter_sha256": "bedba37d14b0d0c251ff1f64387d5724af95f106e1d98f20fdfd36b42ebb273d",
+      "receipt_sha256": "92bac20c43d8628ef21b9f4e803cb5d2229afdd7c99445a1a3b2a8b3aabb7e08"
+    },
+    "candidate": {
+      "files_sha256": {
+        "episodes.jsonl": "61cb5bc970d3d6cc983ceaf46be1a262a314c88c069bbe58a2abc2958dfd3844",
+        "metrics.json": "c6c449c5de3dfae8a0fd9aceefd12a72bdf5ec5cd22b2b757301a3f9f494b052",
+        "complete.json": "3c3ba555afe857942e16bc1d1420d58d09e80428b6cee53387cc81a90c5dd79e",
+        "predictions.json": "f84bd7d967c63b08ac7546b5ec87a9b6f261bad31ddb671048ab730dbfc33506"
+      },
+      "adapter_sha256": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d",
+      "runner_sha256": "8f345f595dd7e30c831b3bacf27cd9f3771d5f07666b05d1de84603940416c07",
+      "member_ids_sha256": "c9125d50ace83677c689d4e4687437b16c37b871ab1f35efdc34ea675174b306",
+      "historical_replay": false,
+      "access_id": "SR2-20261203-U02",
+      "receipt_sha256": "5c047add15fe6830023f24c1e03c29b58b56f978a00d1dea5e1509b7b82e2335",
+      "canonical_registration_sha256": "a55511f6bf1e5675855fffbb7cf27db15788a309f713c48dd68c94de7a960b57",
+      "canonical_outcome_sha256": "244ce6d2c0a57155625d5ac701dd9666a447b5163408fbebcc651c9ba6127a2b",
+      "frozen_config_sha256": "c6823ce6474a9699bbf3fc34de76b3dda13d204f3d0460b4118c15ddbf2c3654"
+    }
+  },
+  "protocol": {
+    "split": "val_unseen",
+    "seed": 0,
+    "horizon": 5,
+    "max_pairs": 10,
+    "batch_size": 2,
+    "design_sha256": "c51648bf80ca57443a86e8c3bd08857eb7b490053993b33f1408441168d7ccbd"
+  },
+  "bootstrap": {
+    "unit": "scan",
+    "clusters": 11,
+    "replicates": 5000,
+    "seed": 0,
+    "interval": "nearest-rank percentile 95%"
+  },
+  "target": {
+    "increase_pp": 2,
+    "minimum_successes": 1878,
+    "minimum_sr": 79.94806300553427,
+    "minimum_spl": 73.36790415804508,
+    "shortfall_successes": 52,
+    "sr_met": false,
+    "spl_met": true,
+    "both_met": false
+  }
+}

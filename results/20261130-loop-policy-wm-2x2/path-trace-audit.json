@@ -1,0 +1,78 @@
+{
+  "arm_counts": {
+    "author_pre": {
+      "queries": 17356,
+      "finalizer_changed_node": 10,
+      "finalizer_rescues": 0,
+      "finalizer_harms": 1,
+      "exact_goal_queries": 2332,
+      "policy_stop_at_exact_goal": 2205,
+      "entered_final_out": 84,
+      "with_inside_query": 84,
+      "transit_only": 0,
+      "verified_episodes": 2889
+    },
+    "author_post": {
+      "queries": 17421,
+      "finalizer_changed_node": 9,
+      "finalizer_rescues": 0,
+      "finalizer_harms": 1,
+      "exact_goal_queries": 2375,
+      "policy_stop_at_exact_goal": 2244,
+      "entered_final_out": 84,
+      "with_inside_query": 84,
+      "transit_only": 0,
+      "verified_episodes": 2889
+    },
+    "post_pre": {
+      "queries": 17724,
+      "finalizer_changed_node": 9,
+      "finalizer_rescues": 1,
+      "finalizer_harms": 0,
+      "exact_goal_queries": 2452,
+      "policy_stop_at_exact_goal": 2247,
+      "entered_final_out": 97,
+      "with_inside_query": 97,
+      "transit_only": 0,
+      "verified_episodes": 2889
+    },
+    "post_post": {
+      "queries": 17754,
+      "finalizer_changed_node": 13,
+      "finalizer_rescues": 3,
+      "finalizer_harms": 1,
+      "exact_goal_queries": 2479,
+      "policy_stop_at_exact_goal": 2274,
+      "entered_final_out": 112,
+      "with_inside_query": 112,
+      "transit_only": 0,
+      "verified_episodes": 2889
+    }
+  },
+  "asset_sha256": {
+    "annotations/R2R_train_enc.json": "7745f32c24e40b75107c11593ec768eb2b26a5ab784675346abef3c9edf46d5c",
+    "connectivity/1pXnuDYAj8r_connectivity.json": "f7c9345a17ff416ff22815d9a1b3c59a946e49f4989edd7ecf1c44cabc6730cf",
+    "connectivity/5LpN3gDmAk7_connectivity.json": "2b24541c87a08fdb98d1cd7665cf803a4be7bec146d3339d47b093d58f0152e4",
+    "connectivity/HxpKQynjfin_connectivity.json": "17d6f634a3b495ace01c41fa84391b8c8a22a5d62b58d1c364cb23b22adeb1b2",
+    "connectivity/JeFG25nYj2p_connectivity.json": "03ca7058be35acf06c0547855b33a3fec982f383e8c261b8b0851b56ddb3431f",
+    "connectivity/JmbYfDe2QKZ_connectivity.json": "bbd21c28da7674425ae8d6de662ceef67482aae561d29bf579ac0d7c91be5cf2",
+    "connectivity/PuKPg4mmafe_connectivity.json": "5d80e1975787b91d2af3b2bd5bed70059bfa65e18dd8af273f197d15461bf13b",
+    "connectivity/V2XKFyX4ASd_connectivity.json": "16d0e0af6521423e2eddb05805ba3bba7b569cb99b099a96493191e145df2ed9",
+    "connectivity/VzqfbhrpDEA_connectivity.json": "6b5c2dca3b87098c22321955b8c004982eee15a1257923fc5bf5e004cd89c608",
+    "connectivity/e9zR4mvMWw7_connectivity.json": "b46dd26e1fd984ff5ac3ceeee2aa1580a69f5dc5cb0a6dbb013c60e4dbae3131",
+    "connectivity/r47D5H71a5s_connectivity.json": "f2d7d83dc4bcfd357a399f72debfe27c8a8cd47d08209e683e74f8a6245302fd",
+    "connectivity/rPc6DW4iMge_connectivity.json": "a02f63f7e161c527f20f52af7fd3cd8bf07b94822d6624d8e365afa4369d5b27",
+    "connectivity/sT4fr6TAbpF_connectivity.json": "b53e5eae6cde845841e74a981511f78dfa1803c8094dc1f5d20ed3911ffd1db2"
+  },
+  "graph_reference_sha256": "de7f25d14d51184d3db65836dc130d95f6e8cfc30e74bca0f5a91ff2f65a80a8",
+  "audit_source_sha256": "ecd276213d86fe1e89b020e1a8c2a461479463ec60ff6d8ba1628bc5d58b36fe",
+  "checked_metrics": [
+    "success",
+    "oracle_success",
+    "nav_error",
+    "oracle_error",
+    "trajectory_lengths",
+    "spl"
+  ],
+  "radius": "finalized published path; strict graph distance < 3m"
+}

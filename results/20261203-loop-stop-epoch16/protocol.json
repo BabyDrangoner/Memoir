@@ -1,0 +1,91 @@
+{
+  "experiment": "memoir-loop-stop-e16-20261203",
+  "source_commit": "b2010464ace2b14bb57539f1bdf4488971ae4c54",
+  "workspace_commit": "f3b50ec7bc0b72ae330a451712f5381cd6641cb9",
+  "base": {
+    "architecture": "Loop R2 fixed memory top temporal attention, 3 Mamba-2 blocks",
+    "step": 6004,
+    "frozen_tensor_sha256": "1d61693c0732db6b09f4223f1b426f128edde8b74bd99aa5f2393de93a039de6",
+    "state_sha256": "0ff58edfc78023b68f7ebb785113d987d2ea1e1ff4a99ab920eeb5d33b0a8658"
+  },
+  "teacher": {
+    "module": "author IR2R 9501 forward_navigation_per_step navigation components run on the same cached student inputs, used at exact train targets only",
+    "initial_sha256": "e623612f9622d6ac521eb2db668975edb7a9a24c159a1456fe2c6edef7525083"
+  },
+  "collection": {
+    "split": "full_train",
+    "scans": 61,
+    "tours": 183,
+    "annotations": 14039,
+    "effective_author_instructions": 14025,
+    "train_fit": 11136,
+    "train_dev": 2889,
+    "horizon": 5,
+    "max_pairs": 10,
+    "seed": 0,
+    "batch_probe": 8,
+    "required_rows": "one or more actual legal-MOVE vs STOP decisions from every effective tour instruction",
+    "exposure": "all 61 training scenes under posttrained student argmax actions; frozen teacher labels on same-state exact goals",
+    "source": "same frozen full-train cached decisions and ordered identities, verified with parent manifest"
+  },
+  "fit": {
+    "learnable": "772-to-16 GELU then one bounded STOP logit offset, zero output at initialization",
+    "parameters": 12385,
+    "residual_bound": 1.5,
+    "feature_source": "student global STOP embedding and score statistics",
+    "frozen": "all 634 base tensors",
+    "batch_size": 1024,
+    "epochs": 16,
+    "seed": 0,
+    "lr": 0.0003,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "clip_grad_norm": 1.0,
+    "positive_target_margin": [
+      0.1,
+      0.75
+    ],
+    "hard_negative": "outside radius and distance up to 5m or outside radius and absolute margin <=2",
+    "replay": "including final short batch, all valid decisions every epoch, 1/8 supplementary positives and 1/8 supplementary hard negatives",
+    "loss_weights": {
+      "positive": 1,
+      "hard_negative": 4,
+      "retention": 2
+    },
+    "selection": "evaluate only final epoch 16, set before seeing continuation results",
+    "first_continuation_epoch": 9,
+    "initial_epoch": 8,
+    "initial_updates": 904,
+    "parent_checkpoint_sha256": "cda391a01841c18f57a7b879550ec9e38b9a50658957ad9aa366c66c44d5320a",
+    "parent_adapter_sha256": "55ecffba35d4cb3807037494d11b57ca13c171f4514f225fdc1d88c21ca0443d",
+    "parent_protocol_sha256": "f8ab1f4b57c2f5511af25b84d320f80a060f14920ea1df3148cb9244cad60331"
+  },
+  "evaluation": {
+    "split": "val_unseen",
+    "visits": 1,
+    "episodes": 2349,
+    "scans": 11,
+    "tours": 33,
+    "batch": 2,
+    "horizon": 5,
+    "max_pairs": 10,
+    "seed": 0,
+    "extended_memory": true,
+    "feedback": "argmax",
+    "baseline_request": "07cf242ec41e42acbf85e14ba1b90e1c",
+    "baseline_report_sha256": "1b9e1dfe081097c1019ddc37380c8ca5278980122de25c9f21f3c339ae315cd5",
+    "metrics": [
+      "SR",
+      "SPL",
+      "Oracle SR",
+      "ever within 3m but failed",
+      "paired rescues/new failures",
+      "active STOP at exact goal and outside 3m on repaired trajectories"
+    ],
+    "access_id": "STOP20261203-U02",
+    "reference_epoch": 8,
+    "reference_access_id": "STOP20261203-U01",
+    "primary_comparison": "paired SR and SPL vs epoch 8; retain epoch 8 if SR fails to improve or SPL declines",
+    "reference_predictions_sha256": "b45bf6acc38587f52ac6700b7d7db22f06289a2e5ef604667ac50e4da166dabd"
+  }
+}

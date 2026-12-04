@@ -1,0 +1,38 @@
+{
+  "summary": {
+    "total": 20,
+    "first_types": {
+      "move": 13,
+      "stop": 7
+    },
+    "directly_flips_on_epoch16_state": 6,
+    "also_flips_on_epoch8_state": 7,
+    "same_feature_state_at_stop": 1,
+    "both_states_flip": 6,
+    "moves_lost_e8_candidate": 0,
+    "moves_e16_choice_absent_in_e8": 0,
+    "moves_e8_choice_available_in_e16": 13,
+    "moves_both_available_at_both": 13,
+    "moves_same_menu": 1,
+    "moves_diverged_on_first": 5,
+    "moves_prior_tour_difference": 13,
+    "moves_unequal_world_state": 13,
+    "moves_unequal_imagination": 13,
+    "moves_unequal_pre_world_rng": 13,
+    "moves_unequal_exp_menu": 8,
+    "moves_unequal_input_features": 13,
+    "moves_unequal_prior_history": 13,
+    "terminations": {
+      "active_stop": 19,
+      "horizon": 1
+    },
+    "e16_finalizer_relocations": 0
+  },
+  "sources": {
+    "targets.json": "3b0ddee4a0080e70b0884849cdf394a43a1b3ceeb1ec6c4c7f2d173be4ecf688",
+    "trace-e8/trace.jsonl": "50fbba86d9add85366a397c2e9ce27cff5363e6bbd2734ebbeea22ba08cc4672",
+    "trace-e8/receipt.json": "aaa8768a11f54d61f8b8e10bc19fbf5ec07da228bafa0e5c893b8b89c1c5de25",
+    "trace-e16/trace.jsonl": "2b900ea8ab562f32fe8a8b1f440a8951329b1074c93cc0fef3c952564e05400b",
+    "trace-e16/receipt.json": "16ed672b5b7abab6414194804382155e49b0400f1aa7ef7998b1d819e2f16efc"
+  }
+}

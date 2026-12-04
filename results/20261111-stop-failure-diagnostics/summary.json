@@ -1,0 +1,44 @@
+{
+  "reference": "V0008",
+  "split": "val_unseen",
+  "episodes": 2349,
+  "total_decisions": 14275,
+  "failure_counts": {
+    "queried_success_region_then_ended_outside": 148,
+    "never_entered_success_region": 370,
+    "finalizer_changed_successful_endpoint_to_failure": 1,
+    "crossed_success_region_without_policy_query": 3
+  },
+  "events_by_outcome": {
+    "failed": {
+      "queried_region": 149,
+      "any_region_global_stop_fused_move": 42,
+      "finalizer_harm": 1,
+      "finalizer_rescue": 0,
+      "terminal_predicted_stop_marker": 515,
+      "terminal_forced_without_predicted_stop": 7
+    },
+    "successful": {
+      "queried_region": 1827,
+      "any_region_global_stop_fused_move": 300,
+      "finalizer_harm": 0,
+      "finalizer_rescue": 6,
+      "terminal_predicted_stop_marker": 1823,
+      "terminal_forced_without_predicted_stop": 4
+    }
+  },
+  "last_in_region_move_fixed_state": {
+    "failed_instructions_with_move": 148,
+    "stop_if_remove_one_branch": {
+      "local": 28,
+      "global": 9,
+      "experience": 9
+    },
+    "any_of_the_three": 42,
+    "none_of_the_three": 106
+  },
+  "source_sha256": {
+    "20261110-all-failure-inference/episodes.csv": "51977f4f2ced9523b63e4dc3fe15f0635489155ac21bdf426f91ff5612e7f4da",
+    "20261111-module-localization/README.md": "3d873a24b2ca94e39cdea9b6375868457e4185c606e27300d7db7483289f27c3"
+  }
+}

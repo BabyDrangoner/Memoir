@@ -1,0 +1,284 @@
+{
+  "split": "train_fit, fixed training-side calibration panel",
+  "seed": 0,
+  "tours": 2,
+  "scenes": 2,
+  "baseline": {
+    "count": 182,
+    "successes": 147,
+    "oracle_successes": 156,
+    "sr_percent": 80.76923076923077,
+    "spl_percent": 77.38333160792928
+  },
+  "methods": {
+    "region_set": {
+      "candidate": {
+        "count": 182,
+        "successes": 142,
+        "oracle_successes": 149,
+        "sr_percent": 78.02197802197803,
+        "spl_percent": 75.42833925251199
+      },
+      "rescued": 4,
+      "harmed": 9,
+      "delta_percentage_points": {
+        "SR": -2.7472527472527473,
+        "SPL": -1.9549923554172872
+      },
+      "checkpoint_head_sha256": "a99018afb9b916b0840e07345eb0c58bccf21b7b493f1d5dc9460bebfd93307a",
+      "navigation_protocol_sha256": "3276d9ed2388263e8f14266996dcde9a685e3b8fc899d97930b0b8833130b133",
+      "passed_training_side_gate": false,
+      "val_unseen_evaluated": false,
+      "training_identity_sha256": "37368c1e281313d3abe11eb5e998bc734ad1d342070a6ebc5dedc9ad96e34a8c",
+      "final_updates": 1765,
+      "same_input_move_and_mask_exact": true,
+      "disabled_trajectory_parity": true,
+      "candidate_stop_minus_published_logit": {
+        "all": {
+          "queries": 1067,
+          "positive": 1067,
+          "median": 0.42335987091064453
+        },
+        "inside": {
+          "queries": 293,
+          "positive": 293,
+          "median": 0.6084890365600586
+        },
+        "outside": {
+          "queries": 774,
+          "positive": 774,
+          "median": 0.3692893981933594
+        }
+      },
+      "observed_flip_categories": [
+        {
+          "change": "harmed",
+          "category": "movement_target_divergence",
+          "count": 4
+        },
+        {
+          "change": "harmed",
+          "category": "same_prefix_STOP_outside_success_region",
+          "count": 4
+        },
+        {
+          "change": "harmed",
+          "category": "visited_success_region_then_left",
+          "count": 1
+        },
+        {
+          "change": "rescued",
+          "category": "movement_target_divergence",
+          "count": 3
+        },
+        {
+          "change": "rescued",
+          "category": "same_prefix_STOP_inside_success_region",
+          "count": 1
+        }
+      ],
+      "candidate_harms_with_executed_prefix_inside_region": 1,
+      "flip_pairs_memory_before_summary_equal": 0,
+      "pure_finalizer_flip_pairs": 0,
+      "spl_delta_decomposition_pp": {
+        "rescues_pp": 1.9574226074563665,
+        "harms_pp": -4.550482838720963,
+        "both_success_pp": 0.6380678758473086
+      },
+      "three_arm_smoke": {
+        "updates_per_arm": 2,
+        "rollouts_per_arm": 4,
+        "all_invalid_masks_exact": true,
+        "all_learned_stop_gradient_connected": true,
+        "all_same_input_moves_exact": true,
+        "encoder_repeated_for_comparison": false,
+        "equal_weight_queries": 11,
+        "post_update_changed_stop_queries": 15,
+        "post_update_queries": 15,
+        "queries": 26
+      },
+      "committed_fit": {
+        "committed_updates": 1765,
+        "committed_rollouts": 3530,
+        "houses": 47,
+        "groups": 20,
+        "queries": 18921,
+        "by_feedback": {
+          "teacher": {
+            "rollouts": 1765,
+            "queries": 10634,
+            "inside_queries": 3871,
+            "outside_queries": 6763,
+            "exact_goal_queries": 1765,
+            "inside_nonexact_queries": 2106,
+            "relaxed_region_queries": 2106,
+            "expert_stop_queries": 1765,
+            "ignored_queries": 0,
+            "inside_executed_move_queries": 2106,
+            "inside_nonexact_executed_move_queries": 2106,
+            "inside_null_action_queries": 1765,
+            "outside_null_action_queries": 0,
+            "positive_rank_queries": 2871,
+            "relaxed_total_policy_zero": 0
+          },
+          "sample": {
+            "rollouts": 1765,
+            "queries": 8287,
+            "inside_queries": 2765,
+            "outside_queries": 5522,
+            "exact_goal_queries": 1029,
+            "inside_nonexact_queries": 1736,
+            "relaxed_region_queries": 1736,
+            "expert_stop_queries": 1029,
+            "ignored_queries": 0,
+            "inside_executed_move_queries": 1321,
+            "inside_nonexact_executed_move_queries": 1321,
+            "inside_null_action_queries": 1444,
+            "outside_null_action_queries": 321,
+            "positive_rank_queries": 1987,
+            "relaxed_total_policy_zero": 0,
+            "outside_null_at_query14": 8
+          }
+        }
+      }
+    },
+    "stop_singleton": {
+      "candidate": {
+        "count": 182,
+        "successes": 119,
+        "oracle_successes": 121,
+        "sr_percent": 65.38461538461539,
+        "spl_percent": 64.03738719134738
+      },
+      "rescued": 6,
+      "harmed": 34,
+      "delta_percentage_points": {
+        "SR": -15.384615384615385,
+        "SPL": -13.345944416581895
+      },
+      "checkpoint_head_sha256": "cbfef4de1342a0f8e35baf73cb11fe47925ea8b44f4d5eb665953a046ca862c9",
+      "navigation_protocol_sha256": "dfe49abcba283c829137903137104b35b762c5b9606b79dea205c7f33213dfc3",
+      "passed_training_side_gate": false,
+      "val_unseen_evaluated": false,
+      "training_identity_sha256": "e397fb9b021fdda1486d6fe01f2cd51ec2c131b8c95f3fd81e9b211e1edff444",
+      "final_updates": 1765,
+      "same_input_move_and_mask_exact": true,
+      "disabled_trajectory_parity": true,
+      "candidate_stop_minus_published_logit": {
+        "all": {
+          "queries": 932,
+          "positive": 932,
+          "median": 5.000395059585571
+        },
+        "inside": {
+          "queries": 201,
+          "positive": 201,
+          "median": 3.367177724838257
+        },
+        "outside": {
+          "queries": 731,
+          "positive": 731,
+          "median": 5.192474126815796
+        }
+      },
+      "observed_flip_categories": [
+        {
+          "change": "harmed",
+          "category": "movement_target_divergence",
+          "count": 8
+        },
+        {
+          "change": "harmed",
+          "category": "same_prefix_STOP_outside_success_region",
+          "count": 26
+        },
+        {
+          "change": "rescued",
+          "category": "movement_target_divergence",
+          "count": 3
+        },
+        {
+          "change": "rescued",
+          "category": "same_prefix_STOP_inside_success_region",
+          "count": 3
+        }
+      ],
+      "candidate_harms_with_executed_prefix_inside_region": 0,
+      "flip_pairs_memory_before_summary_equal": 0,
+      "pure_finalizer_flip_pairs": 0,
+      "spl_delta_decomposition_pp": {
+        "rescues_pp": 3.2855414715669227,
+        "harms_pp": -17.619553498497204,
+        "both_success_pp": 0.9880676103483857
+      },
+      "three_arm_smoke": {
+        "updates_per_arm": 2,
+        "rollouts_per_arm": 4,
+        "all_invalid_masks_exact": true,
+        "all_learned_stop_gradient_connected": true,
+        "all_same_input_moves_exact": true,
+        "encoder_repeated_for_comparison": false,
+        "equal_weight_queries": 11,
+        "post_update_changed_stop_queries": 15,
+        "post_update_queries": 15,
+        "queries": 26
+      }
+    },
+    "C0": {
+      "candidate": {
+        "count": 182,
+        "successes": 148,
+        "oracle_successes": 156,
+        "sr_percent": 81.31868131868131,
+        "spl_percent": 76.97614736056151
+      },
+      "rescued": 5,
+      "harmed": 4,
+      "delta_percentage_points": {
+        "SR": 0.5494505494505495,
+        "SPL": -0.4071842473677751
+      },
+      "checkpoint_head_sha256": "b2b9351ec9d854b2eeb2e657d3fb4c29a007ae73c0b26074ef4d70a863764d71",
+      "navigation_protocol_sha256": "134d1d892f244f161959d05c364187c592c2e0681757a592a1fc6b4ac8e91cd7",
+      "passed_training_side_gate": false,
+      "val_unseen_evaluated": false
+    },
+    "C1": {
+      "candidate": {
+        "count": 182,
+        "successes": 148,
+        "oracle_successes": 158,
+        "sr_percent": 81.31868131868131,
+        "spl_percent": 76.57908741189024
+      },
+      "rescued": 11,
+      "harmed": 10,
+      "delta_percentage_points": {
+        "SR": 0.5494505494505495,
+        "SPL": -0.804244196039032
+      },
+      "checkpoint_head_sha256": "f6086746241d598a50d13ab7d9ed4b6624dbf2c6f704c0aad09c6bd99580393a",
+      "navigation_protocol_sha256": "a07480ed05a609a1888c1fdc7678ce9c331a5667e0f806f70d583b77f9d5b153",
+      "passed_training_side_gate": false,
+      "val_unseen_evaluated": false
+    }
+  },
+  "source_artifact_sha256": {
+    "public_training_annotations": "7745f32c24e40b75107c11593ec768eb2b26a5ab784675346abef3c9edf46d5c",
+    "Vvot9Ly1tCj_connectivity": "21a9c430e474355a113a421f72fb2d518fae2c3f4f96e770cb3f6589b143f780",
+    "kEZ7cmS4wCh_connectivity": "712fa3198658051ec014e1dd5ff82a304d7de01c43d27b1d74f6cefa7445832b",
+    "region_set_paired_audit": "1a13ed22db0b7c6ec08cc742ae9f3311fd0f4fd83567f7ab35fd45ef892be67a",
+    "region_set_training_report": "9168ba61ba663d6a3672011087ce026da1946b83ade6caca97048384a10894f5",
+    "region_set_score_diagnosis": "c45bf0ba64e0755d902ca43867f984eb04c140d1b0ad6380de32deeaf8cd7e7f",
+    "region_set_case_diagnosis": "c92700856d6a1a7763feae8fb47406b6953d23d8b67010c2e08d3d52881a2764",
+    "region_set_smoke_audit": "0b80f249d0714f44ffda99195eeeb6f2d249aa5146a18869f1b032f8199dd0e4",
+    "stop_singleton_paired_audit": "74475d0dc02100e8ff5a62fc21b3b253afd1a59d834a5dcba8485460f55376e9",
+    "stop_singleton_training_report": "a1d257fd1961196ffdcb98de51b7f96e933748efb215fcb90d4bed7fa7fb9b19",
+    "stop_singleton_score_diagnosis": "e0203eade2e9fe3eaae83ff4d7b55fcd9c3f89b76c2a36617cc8653cc55c3c9e",
+    "stop_singleton_case_diagnosis": "94e572fc89194390339f4d0b1492ec2f0a567f5f68daf99bf2d5bdb1aa09757f",
+    "stop_singleton_smoke_audit": "697818c2b9c83390d4b74ca79e9b2ffa8a9bef4393e275801e5ef9dbcb79599d",
+    "C0_paired_audit": "9c45afad9357a675f2b3dc8f87de5aed94b7aa70fce2120048c6e43fea5dd8e4",
+    "C1_paired_audit": "4a172ba04f210531c4d4b1d2423520ff6c91bf534f4e7bd0b31facf8e87916f3",
+    "region_set_fit_diagnosis": "7d7d88d52d27764839e9d91974cee4521007677bb8c59cb11468e25c5f593c3a"
+  }
+}

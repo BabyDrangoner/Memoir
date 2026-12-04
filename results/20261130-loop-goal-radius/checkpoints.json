@@ -1,0 +1,258 @@
+{
+  "split": "val_unseen",
+  "seed": 0,
+  "horizon": 5,
+  "max_pairs": 10,
+  "pretrain_batch": 4,
+  "posttrain_batch": 2,
+  "source_sha256": {
+    "posttrain": "d4a4450c8d87893540f6dec4c5d65a0c8d98715065fa7e6ee70eb1df92c28ac0",
+    "pretrain": "61095d223b25d323d0517072cf5d7d32b0a1500fc28d5adc3090cfdfd3a857a9"
+  },
+  "checkpoints": {
+    "posttrain": [
+      {
+        "step": 1004,
+        "n": 2349,
+        "final_successes": 1813,
+        "ever_within_3m": 1978,
+        "entered_then_failed": 165,
+        "never_entered": 371,
+        "success_given_entry_pct": 91.6582406471183,
+        "sr": 77.18177948063006,
+        "oracle_sr": 84.20604512558536,
+        "spl": 73.0998402998405
+      },
+      {
+        "step": 1528,
+        "n": 2349,
+        "final_successes": 1791,
+        "ever_within_3m": 2008,
+        "entered_then_failed": 217,
+        "never_entered": 341,
+        "success_given_entry_pct": 89.19322709163346,
+        "sr": 76.24521072796935,
+        "oracle_sr": 85.48318433375904,
+        "spl": 70.70891841691632
+      },
+      {
+        "step": 2081,
+        "n": 2349,
+        "final_successes": 1790,
+        "ever_within_3m": 2005,
+        "entered_then_failed": 215,
+        "never_entered": 344,
+        "success_given_entry_pct": 89.27680798004988,
+        "sr": 76.20263942103023,
+        "oracle_sr": 85.35547041294168,
+        "spl": 70.81709608443322
+      },
+      {
+        "step": 2501,
+        "n": 2349,
+        "final_successes": 1784,
+        "ever_within_3m": 1998,
+        "entered_then_failed": 214,
+        "never_entered": 351,
+        "success_given_entry_pct": 89.28928928928929,
+        "sr": 75.94721157939549,
+        "oracle_sr": 85.0574712643678,
+        "spl": 69.537770381433
+      },
+      {
+        "step": 3159,
+        "n": 2349,
+        "final_successes": 1759,
+        "ever_within_3m": 1925,
+        "entered_then_failed": 166,
+        "never_entered": 424,
+        "success_given_entry_pct": 91.37662337662337,
+        "sr": 74.88292890591741,
+        "oracle_sr": 81.94976585781183,
+        "spl": 71.40928997272195
+      },
+      {
+        "step": 3580,
+        "n": 2349,
+        "final_successes": 1745,
+        "ever_within_3m": 1981,
+        "entered_then_failed": 236,
+        "never_entered": 368,
+        "success_given_entry_pct": 88.08682483594144,
+        "sr": 74.28693060876968,
+        "oracle_sr": 84.33375904640272,
+        "spl": 68.44431232959928
+      },
+      {
+        "step": 4014,
+        "n": 2349,
+        "final_successes": 1784,
+        "ever_within_3m": 1951,
+        "entered_then_failed": 167,
+        "never_entered": 398,
+        "success_given_entry_pct": 91.44028703229114,
+        "sr": 75.94721157939549,
+        "oracle_sr": 83.05661983822903,
+        "spl": 72.26830540855852
+      },
+      {
+        "step": 4527,
+        "n": 2349,
+        "final_successes": 1815,
+        "ever_within_3m": 1998,
+        "entered_then_failed": 183,
+        "never_entered": 351,
+        "success_given_entry_pct": 90.84084084084084,
+        "sr": 77.2669220945083,
+        "oracle_sr": 85.0574712643678,
+        "spl": 72.45537916033639
+      },
+      {
+        "step": 5031,
+        "n": 2349,
+        "final_successes": 1776,
+        "ever_within_3m": 1960,
+        "entered_then_failed": 184,
+        "never_entered": 389,
+        "success_given_entry_pct": 90.61224489795919,
+        "sr": 75.6066411238825,
+        "oracle_sr": 83.43976160068114,
+        "spl": 70.70382005122758
+      },
+      {
+        "step": 5507,
+        "n": 2349,
+        "final_successes": 1796,
+        "ever_within_3m": 1941,
+        "entered_then_failed": 145,
+        "never_entered": 408,
+        "success_given_entry_pct": 92.52962390520351,
+        "sr": 76.45806726266497,
+        "oracle_sr": 82.6309067688378,
+        "spl": 72.74100719562084
+      },
+      {
+        "step": 6004,
+        "n": 2349,
+        "final_successes": 1821,
+        "ever_within_3m": 2011,
+        "entered_then_failed": 190,
+        "never_entered": 338,
+        "success_given_entry_pct": 90.55196419691696,
+        "sr": 77.52234993614304,
+        "oracle_sr": 85.61089825457641,
+        "spl": 72.2020310360647
+      },
+      {
+        "step": 6514,
+        "n": 2349,
+        "final_successes": 1788,
+        "ever_within_3m": 1975,
+        "entered_then_failed": 187,
+        "never_entered": 374,
+        "success_given_entry_pct": 90.53164556962025,
+        "sr": 76.11749680715198,
+        "oracle_sr": 84.07833120476799,
+        "spl": 71.44240195039333
+      },
+      {
+        "step": 7026,
+        "n": 2349,
+        "final_successes": 1794,
+        "ever_within_3m": 1993,
+        "entered_then_failed": 199,
+        "never_entered": 356,
+        "success_given_entry_pct": 90.01505268439539,
+        "sr": 76.37292464878672,
+        "oracle_sr": 84.8446147296722,
+        "spl": 71.46530438615196
+      },
+      {
+        "step": 7540,
+        "n": 2349,
+        "final_successes": 1781,
+        "ever_within_3m": 1985,
+        "entered_then_failed": 204,
+        "never_entered": 364,
+        "success_given_entry_pct": 89.72292191435768,
+        "sr": 75.81949765857811,
+        "oracle_sr": 84.50404427415921,
+        "spl": 71.38491391597155
+      },
+      {
+        "step": 8007,
+        "n": 2349,
+        "final_successes": 1787,
+        "ever_within_3m": 1986,
+        "entered_then_failed": 199,
+        "never_entered": 363,
+        "success_given_entry_pct": 89.97985901309164,
+        "sr": 76.07492550021286,
+        "oracle_sr": 84.54661558109834,
+        "spl": 71.11417555911467
+      }
+    ],
+    "pretrain": [
+      {
+        "step": 1000,
+        "n": 2349,
+        "final_successes": 1814,
+        "ever_within_3m": 1973,
+        "entered_then_failed": 159,
+        "never_entered": 376,
+        "success_given_entry_pct": 91.9412062848454,
+        "sr": 77.22435078756918,
+        "oracle_sr": 83.99318859088974,
+        "spl": 72.71596797780033
+      },
+      {
+        "step": 2000,
+        "n": 2349,
+        "final_successes": 1819,
+        "ever_within_3m": 1974,
+        "entered_then_failed": 155,
+        "never_entered": 375,
+        "success_given_entry_pct": 92.14792299898683,
+        "sr": 77.43720732226478,
+        "oracle_sr": 84.03575989782887,
+        "spl": 72.86432548906924
+      },
+      {
+        "step": 3000,
+        "n": 2349,
+        "final_successes": 1826,
+        "ever_within_3m": 1983,
+        "entered_then_failed": 157,
+        "never_entered": 366,
+        "success_given_entry_pct": 92.08270297528996,
+        "sr": 77.73520647083866,
+        "oracle_sr": 84.41890166028098,
+        "spl": 73.19783165685298
+      },
+      {
+        "step": 4000,
+        "n": 2349,
+        "final_successes": 1807,
+        "ever_within_3m": 1967,
+        "entered_then_failed": 160,
+        "never_entered": 382,
+        "success_given_entry_pct": 91.86578546009152,
+        "sr": 76.92635163899531,
+        "oracle_sr": 83.737760749255,
+        "spl": 72.56278519926363
+      },
+      {
+        "step": 5000,
+        "n": 2349,
+        "final_successes": 1807,
+        "ever_within_3m": 1964,
+        "entered_then_failed": 157,
+        "never_entered": 385,
+        "success_given_entry_pct": 92.00610997963341,
+        "sr": 76.92635163899531,
+        "oracle_sr": 83.61004682843763,
+        "spl": 72.71120036681381
+      }
+    ]
+  }
+}

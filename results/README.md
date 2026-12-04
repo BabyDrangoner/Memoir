@@ -1,5 +1,20 @@
 # Memoir 实验结果
 
+## STOP 决策与最终停点
+
+在 Loop 第 6,004 步底座上，只训练 12,385 个 STOP 残差参数。下表使用同一组 2,349 条 IR2R val_unseen 指令，seed 0、H=5、P=10、batch 2。第 8 轮相对底座救回 44 条、损失 34 条。续训至第 16 轮后，成功总数持平，SPL 再提高 0.49 个百分点。底座曾按这一验证集的 SR 选出。
+
+| 模型 | 曾进入 3 米 | 最终停在 3 米内 | SR（%） | SPL（%） |
+|---|---:|---:|---:|---:|
+| Loop 第 6,004 步 | 2,011 | 1,821 | 77.52 | 72.20 |
+| 加 STOP 模块，第 8 轮 | 1,999 | 1,831 | 77.95 | 73.37 |
+| 加 STOP 模块，第 16 轮 | 1,997 | 1,831 | 77.95 | 73.86 |
+
+- **STOP 模块与失败案例**。含两轮训练记录、逐指令配对，以及 20 条失去入圈机会的案例复核。[第 8 轮](20261203-loop-stop-fulltrain/) · [第 16 轮](20261203-loop-stop-epoch16/) · [失败案例回放](20261203-loop-stop-diagnosis/)
+- **到达目标与停止的区别**。20 个检查点记录了曾经进入 3 米及最终成功的数量；策略与世界模型互换实验在 2,889 条训练侧指令上运行。[检查点曲线与 PDF](20261130-loop-goal-radius/) · [四组权重互换](20261130-loop-policy-wm-2x2/)
+- **动作与终点选择**。单世界模型分别改变 STOP 与 MOVE、或固定 STOP 只改变 MOVE。双模型另列，报告额外探查的行走成本与 SPL。[联合决策](20261203-loop-sr2/) · [固定 STOP 的 MOVE 对照](20261203-loop-sr2-moveonly/) · [训练侧终点诊断](20261203-stop-endpoint-diagnostics/) · [单、双模型全量对照](20261204-stop-navigation-extensions/)
+- **原 Memoir 的早期 STOP 实验**。包含校准失败的候选、实际运行的完整验证和原模型 522 条失败任务的停止行为。[M1–M5](20261104-stop-decisions-m1-m5/) · [STOP-only 监督对照](20261106-08-stop-only-calibration/) · [原模型失败诊断](20261111-stop-failure-diagnostics/)
+
 ## Colab T4 上的评测速度与 val_unseen 成绩
 
 作者第 9,501 步检查点在 76 条固定训练指令上将 batch 从 2 调到 8，完整导航耗时从 64.43 秒降至 46.25 秒。用 batch 8 跑完全部 2,349 条 val_unseen 指令耗时 16 分 19 秒，SR 为 77.48%，SPL 为 73.02%。[分档测速、导航结果与复核](20261204-colab-batch-throughput/README.md) · [复现代码](../experiments/colab-batch-throughput-20261204/code/README.md)

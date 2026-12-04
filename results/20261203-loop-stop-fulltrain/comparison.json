@@ -1,0 +1,36 @@
+{
+  "base": {
+    "instructions": 2349,
+    "reached": 2011,
+    "final_success": 1821,
+    "entered_then_failed": 190,
+    "retained_percent": 90.55196419691696,
+    "sr": 77.52234993614304,
+    "spl": 72.20203103606471,
+    "oracle_sr": 85.61089825457641
+  },
+  "repaired": {
+    "instructions": 2349,
+    "reached": 1999,
+    "final_success": 1831,
+    "entered_then_failed": 168,
+    "retained_percent": 91.59579789894947,
+    "sr": 77.94806300553427,
+    "spl": 73.36790415804514,
+    "oracle_sr": 85.10004257130694
+  },
+  "paired": {
+    "rescued": 44,
+    "new_failures": 34,
+    "new_reaches": 20,
+    "lost_reaches": 32
+  },
+  "difference_pp": {
+    "sr": 0.42571306939122167,
+    "spl": 1.1658731219804253,
+    "oracle_sr": -0.5108556832694688,
+    "retained_percent": 1.043833702032515
+  },
+  "historical_sha256": "1b9e1dfe081097c1019ddc37380c8ca5278980122de25c9f21f3c339ae315cd5",
+  "new_predictions_sha256": "b45bf6acc38587f52ac6700b7d7db22f06289a2e5ef604667ac50e4da166dabd"
+}
