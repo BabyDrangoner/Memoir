@@ -129,12 +129,12 @@ const gallery = layout(
   ],
 );
 
-function episode(scene, split, id, title, instruction, path) {
+function episode(scene, split, id, title, instruction, reference, path = reference) {
   const steps = path.map(viewpoint => {
     const { position, label } = scene.graph.nodes.find(node => node.id === viewpoint);
     return { viewpoint, position, label };
   });
-  return { ...scene, split, id, title, instruction, steps, source: 'synthetic' };
+  return { ...scene, split, id, title, instruction, steps, reference, source: 'synthetic' };
 }
 
 export const demoEpisodes = [
@@ -143,7 +143,8 @@ export const demoEpisodes = [
     ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10']),
   episode(apartment, 'val_seen', 'demo-seen-02', '从餐桌到厨房',
     '离开餐桌，走到走廊尽头，进入右手边的厨房，在料理台旁停下。',
-    ['a14', 'a13', 'a06', 'a07', 'a08', 'a15', 'a16', 'a17']),
+    ['a14', 'a13', 'a06', 'a07', 'a08', 'a15', 'a16', 'a17'],
+    ['a14', 'a13', 'a06', 'a07', 'a08', 'a09', 'a10']),
   episode(gallery, 'val_unseen', 'demo-unseen-01', '穿过展厅到阅览室',
     '从门厅进入中庭，穿过西展厅和东展厅，再走到阅览室的窗边。',
     ['g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08', 'g09', 'g10', 'g11']),

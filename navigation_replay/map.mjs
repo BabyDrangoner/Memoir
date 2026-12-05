@@ -1,8 +1,11 @@
+import { hasXY, layoutEpisode, localFootprint, registeredLayout } from './floor-layout.mjs';
+
 const NS = 'http://www.w3.org/2000/svg';
 const ink = {
-  paper: '#203932', grid: '#496257', wall: '#829289', wallCore: '#41584d',
-  room: ['#2c453c', '#2a4139', '#30473e'], label: '#b1beb0', graph: '#758c7d',
-  future: '#d1d7c8', visited: '#dfad89', marker: '#eac2a1'
+  paper: '#f4f4eb', grid: '#c8cec1', wall: '#9aa68e', wallCore: '#e2e6d7',
+  room: ['#e9eddf', '#e3e8d9', '#edf0e6'], label: '#637261', graph: '#98a793',
+  future: '#94682f', visited: '#28483f', reference: '#597c91', goal: '#466e86',
+  stop: '#825631', start: '#53725a'
 };
 
 function add(parent, name, attrs = {}, text) {
@@ -11,28 +14,6 @@ function add(parent, name, attrs = {}, text) {
   if (text !== undefined) el.textContent = text;
   parent.append(el);
   return el;
-}
-
-function hasXY(point) {
-  return Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]);
-}
-
-// Matterport's ground plane is XY; elevation is Z. A partially located track
-// uses the same topological view as a track without coordinates.
-function layout(episode, aspect) {
-  const nodes = new Map((episode.graph?.nodes ?? []).map(node => [node.id, node.position]));
-  const positions = episode.steps.map(step => hasXY(step.position) ? step.position : nodes.get(step.viewpoint));
-  if (positions.every(hasXY)) return { positions, nodes, mode: 'spatial' };
-
-  // One location per viewpoint also preserves loops in ID-only predictions.
-  const ids = [...new Set(episode.steps.map(step => step.viewpoint))];
-  const columns = Math.min(ids.length, Math.ceil(Math.sqrt(ids.length * aspect)));
-  const cells = new Map(ids.map((id, i) => {
-    const row = Math.floor(i / columns);
-    const col = i % columns;
-    return [id, [row % 2 === 0 ? col : columns - col - 1, -row]];
-  }));
-  return { positions: episode.steps.map(step => cells.get(step.viewpoint)), nodes: cells, mode: 'schematic' };
 }
 
 function extent(points) {
@@ -48,7 +29,7 @@ function extent(points) {
 
 function makeProjection(points, width, height) {
   const { left, right, top, bottom } = extent(points);
-  const margin = Math.min(54, width * 0.12, height * 0.16);
+  const margin = Math.min(68, width * 0.20, height * 0.22);
   const w = right - left, h = top - bottom;
   const scale = Math.min(w ? (width - 2 * margin) / w : Infinity, h ? (height - 2 * margin) / h : Infinity);
   const s = Number.isFinite(scale) ? scale : 1;
@@ -56,7 +37,13 @@ function makeProjection(points, width, height) {
 }
 
 function routePath(points) {
-  return points.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ');
+  let move = true;
+  const commands = [];
+  for (const point of points) {
+    if (point) commands.push((move ? 'M' : 'L') + point[0] + ' ' + point[1]);
+    move = !point;
+  }
+  return commands.join(' ');
 }
 
 function circle(parent, [cx, cy], r, attrs = {}) {
@@ -114,7 +101,18 @@ export class ReplayMap {
 
   setEpisode(episode) {
     this.episode = episode;
+    this.requestedFloor = null;
+    this.failedPlans = new Set();
     this.index = 0;
+    this.scale = 1;
+    this.offset = [0, 0];
+    this.draw();
+  }
+
+  setFloor(level) {
+    if (level !== null) level = String(level);
+    if ((level !== null && !this.levels?.includes(level)) || level === this.requestedFloor) return;
+    this.requestedFloor = level;
     this.scale = 1;
     this.offset = [0, 0];
     this.draw();
@@ -136,7 +134,7 @@ export class ReplayMap {
 
   transform() {
     this.scene?.setAttribute('transform', 'translate(' + this.offset.join(' ') + ') scale(' + this.scale + ')');
-    this.placeMarker();
+    this.placeMarkers();
   }
 
   draw() {
@@ -153,60 +151,135 @@ export class ReplayMap {
     circle(grid, [1, 1], 0.8, { fill: ink.grid });
     add(svg, 'rect', { width, height, fill: 'url(#' + this.id + ')' });
     this.scene = add(svg, 'g');
-    const { positions, nodes, mode } = layout(episode, width / height);
-    this.mode = mode;
-    const plan = mode === 'spatial' ? episode.floorplan : null;
+    const survey = registeredLayout(episode, this.requestedFloor, this.index, this.failedPlans);
+    const layout = layoutEpisode(episode, width / height);
+    const { positions, reference } = survey ?? layout;
+    const { nodes } = layout;
+    this.mode = survey ? 'spatial' : layout.mode;
+    this.levels = survey?.levels ?? [];
+    this.activeFloor = survey?.activeFloor ?? null;
+    this.nodes = nodes;
+    const plan = !survey && this.mode === 'spatial' ? episode.floorplan : null;
     const rooms = (plan?.rooms ?? []).filter(room => room.polygon?.length >= 3 && room.polygon.every(hasXY));
     const walls = (plan?.walls ?? []).filter(wall => wall?.length === 2 && wall.every(hasXY));
-    const framing = positions.concat(rooms.flatMap(room => room.polygon), walls.flat());
-    // For a short track in a large scan, frame its adjacent viewpoints. This
-    // also gives a stationary, one-viewpoint episode a meaningful map scale.
-    if (mode === 'spatial' && !rooms.length && !walls.length) {
-      const visited = new Set(episode.steps.map(step => step.viewpoint));
-      for (const [a, b] of episode.graph?.edges ?? []) {
-        if (visited.has(a) && hasXY(nodes.get(b))) framing.push(nodes.get(b));
-        if (visited.has(b) && hasXY(nodes.get(a))) framing.push(nodes.get(a));
+    const framing = positions.concat(reference, rooms.flatMap(room => room.polygon), walls.flat()).filter(Boolean);
+    this.backdrop = survey ? 'survey' : this.mode === 'schematic' ? 'schematic' : rooms.length || walls.length ? 'plan' :
+      episode.graph?.edges?.length ? 'estimated' : 'points';
+    if (this.backdrop === 'estimated') {
+      const used = new Set([...episode.steps.map(step => step.viewpoint), ...(episode.reference ?? [])]);
+      for (const [a, b] of episode.graph.edges) {
+        if (used.has(a) && hasXY(nodes.get(b))) framing.push(nodes.get(b));
+        if (used.has(b) && hasXY(nodes.get(a))) framing.push(nodes.get(a));
       }
     }
-    const project = makeProjection(framing, width, height);
-    this.points = positions.map(project);
-    this.drawRooms(rooms, walls, plan?.fixtures ?? [], project);
-    const edges = [];
-    for (const [a, b] of episode.graph?.edges ?? []) {
-      const start = nodes.get(a), end = nodes.get(b);
-      if (hasXY(start) && hasXY(end)) edges.push(routePath([project(start), project(end)]));
+    if (survey) {
+      // Keep a useful part of the actual plan around a single visit. Empty
+      // levels fit the whole surveyed image when selected manually.
+      const { width: iw, height: ih } = survey.image;
+      if (!framing.length) framing.push([0,0], [iw,-ih]);
+      else {
+        const box = extent(framing);
+        const span = Math.max(box.right-box.left, box.top-box.bottom);
+        const pad = span ? Math.max(Math.max(iw,ih)*0.02, span*0.10) : Math.max(iw,ih)*0.08;
+        framing.push([box.left-pad, box.bottom-pad], [box.right+pad, box.top+pad]);
+      }
     }
-    add(this.scene, 'path', { d: edges.join(' '), fill: 'none', stroke: ink.graph, 'stroke-width': 1, opacity: 0.53 });
-    for (const p of nodes.values()) {
-      if (hasXY(p)) circle(this.scene, project(p), 2, { fill: ink.graph });
+    this.project = makeProjection(framing, width, height);
+    const projectVisible = point => point ? this.project(point) : null;
+    this.points = positions.map(projectVisible);
+    this.referencePoints = reference.map(projectVisible);
+    this.floor = add(this.scene, 'g', { 'data-layer': 'context' });
+    this.lastAnchor = null;
+    if (survey) {
+      const {url, width: iw, height: ih} = survey.image;
+      const [x,y] = this.project([0,0]), [r,b] = this.project([iw,-ih]);
+      // WAY orthographic images use black for their empty background. Key
+      // near-black pixels into the paper, preserving the registered geometry.
+      const key = add(defs, 'filter', { id: this.id+'-paper', 'color-interpolation-filters':'sRGB',
+        x:'0%', y:'0%', width:'100%', height:'100%' });
+      add(key,'feColorMatrix',{type:'matrix',values:
+        '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  7 7 7 0 -0.03'});
+      add(key,'feColorMatrix',{type:'saturate',values:'0.5'});
+      // Mix the photograph towards the paper colour, keeping its furnishings
+      // visible under the higher-contrast trajectory strokes.
+      add(key,'feColorMatrix',{type:'matrix',values:
+        '0.78 0 0 0 0.21  0 0.78 0 0 0.21  0 0 0.78 0 0.20  0 0 0 1 0'});
+      const image = add(this.floor,'image',{x,y,width:r-x,height:b-y,preserveAspectRatio:'none',
+        filter:'url(#'+this.id+'-paper)'});
+
+      image.addEventListener('error', () => {
+        if (!image.isConnected || this.episode !== episode) return;
+        this.failedPlans.add(url);
+        this.requestedFloor = null;
+        this.fit();
+        this.draw();
+      }, {once:true});
+      image.setAttribute('href', url);
+    }
+    this.drawRooms(rooms, walls, plan?.fixtures ?? [], this.project);
+    if (!survey && this.backdrop !== 'estimated') {
+      const links = (episode.graph?.edges ?? []).filter(([a,b]) => hasXY(nodes.get(a)) && hasXY(nodes.get(b)));
+      const d = links.map(pair => routePath(pair.map(id => this.project(nodes.get(id))))).join(' ');
+      add(this.scene, 'path', { d, fill: 'none', stroke: ink.graph, 'stroke-width': 1, opacity: 0.55 });
     }
 
-    const common = { fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
-    add(this.scene, 'path', { ...common, d: routePath(this.points), stroke: ink.paper, 'stroke-width': 5.5 });
-    add(this.scene, 'path', { ...common, d: routePath(this.points), stroke: ink.future, 'stroke-width': 2.1, 'stroke-dasharray': '4 6' });
-    this.travel = add(this.scene, 'path', { ...common, stroke: ink.visited, 'stroke-width': 3.3 });
-    const stops = new Map();
-    this.points.forEach((p, i) => {
-      const id = episode.steps[i].viewpoint, key = p.join(',');
-      if (!stops.has(key)) {
-        const dot = circle(this.scene, p, 3.5, { fill: ink.paper, stroke: ink.future, 'stroke-width': 1.6 });
-        add(dot, 'title', {}, id);
-        stops.set(key, dot);
+    const line = { fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      'vector-effect': 'non-scaling-stroke' };
+    if (survey) {
+      add(this.scene,'path',{...line, d:routePath(this.points), stroke:'#fffdf5', 'stroke-width':5.8, opacity:0.85});
+      add(this.scene,'path',{...line,d:routePath(this.referencePoints),stroke:'#fffdf5','stroke-width':4.4,opacity:0.7});
+    }
+    const guideStyle = { ...line, stroke: ink.reference, 'stroke-width': 2.5, 'stroke-dasharray': '8 5' };
+    add(this.scene, 'path', { ...guideStyle, d: routePath(this.referencePoints), 'data-layer': 'reference' });
+    this.sharedGuide = add(this.scene, 'path', { ...guideStyle, 'data-layer': 'shared-reference' });
+    this.guideScale = null;
+    this.predictedEdges = new Map();
+    for (let i = 1; i < episode.steps.length; i++) {
+      const a = episode.steps[i-1].viewpoint, b = episode.steps[i].viewpoint;
+      for (const [u,v] of [[a,b], [b,a]]) {
+        if (!this.predictedEdges.has(u)) this.predictedEdges.set(u, new Set());
+        this.predictedEdges.get(u).add(v);
       }
+    }
+    this.remaining = add(this.scene, 'path', { ...line, stroke: ink.future, 'stroke-width': 2.7,
+      'stroke-dasharray': '2 4', 'data-layer': 'future' });
+    this.travel = add(this.scene, 'path', { ...line, stroke: ink.visited, 'stroke-width': 3.2, 'data-layer': 'actual' });
+
+    const seen = new Set();
+    this.points.forEach((point, i) => {
+      const id = episode.steps[i].viewpoint;
+      if (!point || seen.has(id)) return;
+      seen.add(id);
+      const dot = circle(this.scene, point, 2.8, { fill: ink.paper, stroke: ink.visited, 'stroke-width': 1.3 });
+      add(dot, 'title', {}, id);
     });
-
-    const first = this.points[0], last = this.points[this.points.length - 1];
-    const end = add(this.scene, 'rect', { x: last[0] - 6, y: last[1] - 6, width: 12, height: 12, rx: 1.7, fill: ink.paper, stroke: ink.future, 'stroke-width': 2 });
-    add(end, 'title', {}, '终点 · ' + episode.steps.at(-1).viewpoint);
-    const start = circle(this.scene, first, 5.5, { fill: ink.paper, stroke: ink.visited, 'stroke-width': 2.2 });
-    add(start, 'title', {}, '起点 · ' + episode.steps[0].viewpoint);
-
-    this.marker = add(this.scene, 'g', { 'pointer-events': 'none' });
-    circle(this.marker, [0, 0], 17, { fill: ink.marker, 'fill-opacity': 0.1, stroke: ink.marker, 'stroke-width': 1, 'stroke-opacity': 0.56 });
-    circle(this.marker, [0, 0], 9, { fill: ink.paper, stroke: ink.marker, 'stroke-width': 2 });
-    circle(this.marker, [0, 0], 4.6, { fill: '#f4e9d6' });
+    this.markers = add(svg, 'g', { 'data-layer': 'markers' });
     this.transform();
     this.setStep(this.index);
+    this.svg.dispatchEvent(new Event('mapviewchange'));
+  }
+
+  drawFootprint() {
+    const step = this.episode.steps[this.index];
+    if (this.backdrop !== 'estimated' || this.lastAnchor === step.viewpoint) return;
+    this.lastAnchor = step.viewpoint;
+    this.floor.replaceChildren();
+    const local = localFootprint(this.nodes, this.episode.graph.edges, step.viewpoint);
+    const p = this.project;
+    const paths = local.segments.map(edge => routePath(edge.map(p))).join(' ');
+    const faces = local.triangles.map(triangle => routePath(triangle.map(p)) + 'Z').join(' ');
+    const [cx] = p([0,0]), [mx] = p([1,0]);
+    // A schematic corridor band 0.9 m wide; it encodes proximity to accessible
+    // connections, not measured corridor width. Two passes outline their union.
+    const band = Math.max(4, Math.min(40, (mx - cx)*0.9));
+    for (const [color, stroke] of [['#bcc8b5', band + 2.3], ['#dfe6d5', band]]) {
+      const brush = { stroke: color, 'stroke-width': stroke, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      add(this.floor, 'path', { ...brush, d: faces, fill: color });
+      add(this.floor, 'path', { ...brush, d: paths, fill: 'none' });
+      for (const id of local.ids) circle(this.floor, p(this.nodes.get(id)), stroke/2, { fill: color });
+    }
+    add(this.floor, 'path', { d: paths, fill: 'none', stroke: '#b6c3af', 'stroke-width': 0.85 });
+    for (const id of local.ids) circle(this.floor, p(this.nodes.get(id)), 1.8, { fill: '#9baa94' });
   }
 
   drawRooms(rooms, walls, fixtures, project) {
@@ -222,7 +295,7 @@ export class ReplayMap {
       if (!fixture.polygon?.length || !fixture.polygon.every(hasXY)) continue;
       add(this.scene, 'polygon', {
         points: fixture.polygon.map(p => project(p).join(',')).join(' '),
-        fill: '#253e35', stroke: '#5b7164', 'stroke-width': 1
+        fill: '#dce3d3', stroke: '#a2b09b', 'stroke-width': 1
       });
     }
     if (walls.length) {
@@ -254,17 +327,91 @@ export class ReplayMap {
   setStep(index) {
     if (!this.points || !Number.isFinite(index)) return;
     this.index = Math.max(0, Math.min(this.points.length - 1, Math.trunc(index)));
+    if (this.backdrop === 'survey' && this.requestedFloor === null) {
+      const current = this.episode.steps[this.index].viewpoint;
+      if (this.activeFloor !== String(this.episode.registeredPlan.nodes[current].floor)) {
+        this.scale = 1;
+        this.offset = [0, 0];
+        this.draw();
+        return;
+      }
+    }
+    this.drawFootprint();
     this.travel.setAttribute('d', routePath(this.points.slice(0, this.index + 1)));
-    this.placeMarker();
+    this.remaining.setAttribute('d', routePath(this.points.slice(this.index)));
+    this.placeMarkers();
     const step = this.episode.steps[this.index];
     this.svg.setAttribute('aria-label', (this.mode === 'spatial' ? '导航平面图' : '视点拓扑示意') +
       '，第 ' + (this.index + 1) + ' 个位置，共 ' + this.points.length + ' 个，' + step.viewpoint);
   }
 
-  placeMarker() {
-    const point = this.points?.[this.index];
-    if (point && this.marker) {
-      this.marker.setAttribute('transform', 'translate(' + point.join(' ') + ') scale(' + (1 / this.scale) + ')');
+  placeMarkers() {
+    if (!this.markers) return;
+    const scale = this.scale;
+    if (scale !== this.guideScale) {
+      this.guideScale = scale;
+      // The reference centreline always uses the source coordinates. Add a
+      // parallel dashed rail only on edges that the prediction also traverses.
+      const guide = [];
+      for (let i = 1; i < this.referencePoints.length; i++) {
+        const a = this.referencePoints[i-1], b = this.referencePoints[i];
+        const from = this.episode.reference[i-1], to = this.episode.reference[i];
+        if (!a || !b || !this.predictedEdges.get(from)?.has(to)) { guide.push(null); continue; }
+        const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy);
+        if (!length) continue;
+        const off = 5.5/(length*scale);
+        guide.push([a[0]-dy*off,a[1]+dx*off], [b[0]-dy*off,b[1]+dx*off]);
+      }
+      this.sharedGuide.setAttribute('d', routePath(guide));
     }
+    const screen = point => point.map((v,i) => v*scale + this.offset[i]);
+    const markers = this.markers;
+    markers.replaceChildren();
+    const last = this.points.length-1;
+    const defs = [
+      ['起点', this.points[0], 'start', ink.start, this.episode.steps[0].viewpoint],
+      ['停点', this.points[last], 'stop', ink.stop, this.episode.steps[last].viewpoint],
+    ];
+    if (this.referencePoints.length) defs.push(['目标', this.referencePoints.at(-1), 'goal', ink.goal, this.episode.reference.at(-1)]);
+    const current = this.points[this.index] && screen(this.points[this.index]);
+    const labels = [];
+    const corners = { start: [[-1,-1],[-1,1],[1,-1],[1,1]],
+      stop: [[1,1],[-1,1],[1,-1],[-1,-1]], goal: [[1,-1],[-1,-1],[1,1],[-1,1]] };
+    for (const [label, point, kind, color, id] of defs) {
+      if (!point) continue;
+      const [x,y] = screen(point);
+      const options = corners[kind].map(([sx,sy]) => [x + sx*34, y + sy*20]);
+      // Keep collocated stop/goal/start callouts and current marker distinct.
+      const [lx,ly] = options.find(([a,b]) => a >= 23 && b >= 11 && a < this.width-23 && b < this.height-11 &&
+        (!current || Math.abs(a-current[0]) > 31 || Math.abs(b-current[1]) > 14) &&
+        !labels.some(([u,v]) => Math.abs(a-u)<47 && Math.abs(b-v)<22)) ?? options[0];
+      labels.push([lx,ly]);
+      const group = add(markers, 'g', { 'data-marker': kind, 'aria-label': label + ' · ' + id });
+      add(group, 'title', {}, label + ' · ' + id);
+      add(group, 'path', { d: routePath([[x,y],[lx,ly]]), fill:'none', stroke:color, 'stroke-width':1 });
+      if (kind === 'stop') {
+        add(group, 'rect', { x:x-3.8, y:y-3.8, width:7.6, height:7.6, fill:ink.paper, stroke:color, 'stroke-width':1.8 });
+      } else if (kind === 'goal') {
+        add(group, 'path', { d:'M'+x+' '+y+'v-12l7 2-7 3', fill:color, stroke:color, 'stroke-width':1.3 });
+      } else {
+        circle(group,[x,y],3.7,{ fill:ink.paper,stroke:color,'stroke-width':1.8 });
+      }
+      add(group, 'rect', { x:lx-23,y:ly-10,width:46,height:20,rx:4,fill:ink.paper,stroke:color,'stroke-opacity':0.5 });
+      const ix = lx - 13;
+      if (kind === 'goal') {
+        add(group, 'path', { d: 'M'+(ix-2)+' '+(ly+6)+'v-12l8 2.5-8 3', fill:color,stroke:color,'stroke-width':1.2 });
+      } else if (kind === 'stop') {
+        add(group, 'rect', { x:ix-3.5,y:ly-3.5,width:7,height:7, fill:'none',stroke:color,'stroke-width':1.8 });
+      } else {
+        circle(group,[ix,ly],3.6,{ fill:'none',stroke:color,'stroke-width':1.8 });
+      }
+      add(group, 'text', { x:lx-4,y:ly+3.6,'font-size':10,'font-family':'system-ui,sans-serif',fill:color },label);
+    }
+    if (!current) return;
+    const pin = add(markers, 'g', { 'data-marker':'current', 'aria-label':'当前视点' });
+    circle(pin,current,10,{fill:ink.visited,'fill-opacity':0.12,stroke:ink.visited,'stroke-width':1});
+    circle(pin,current,5.6,{fill:ink.paper,stroke:ink.visited,'stroke-width':2.3});
+    circle(pin,current,2.15,{fill:ink.visited});
+    add(pin,'title',{},'当前 · '+this.episode.steps[this.index].viewpoint);
   }
 }

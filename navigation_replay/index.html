@@ -55,26 +55,16 @@
       </div>
       <div class="workspace">
         <section class="player" aria-label="轨迹回放">
+          <header class="plan-header">
+            <div class="plan-heading">
+              <h2><i data-icon="plan"></i><span id="scene">俯视格局</span></h2>
+              <span id="mode"></span>
+            </div>
+            <select id="floor-choice" aria-label="显示楼层" hidden></select>
+          </header>
           <div class="visuals" id="visuals">
             <div class="map-viewport">
               <svg id="map" aria-label="导航路线图" role="img"></svg>
-              <div class="map-caption">
-                <div class="map-mode">
-                  <span></span>
-                  <span id="mode"></span>
-                </div>
-                <h2 id="scene"></h2>
-              </div>
-              <div class="map-legend">
-                <span>
-                  <b class="solid"></b>
-                  已走
-                </span>
-                <span>
-                  <b class="dashed"></b>
-                  待回放
-                </span>
-              </div>
               <div class="zoom">
                 <button id="enlarge" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
                 <button id="shrink" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
@@ -110,6 +100,13 @@
                 </div>
               </div>
             </section>
+          </div>
+          <div class="plan-legend" aria-label="图例">
+            <span><b class="current-key"></b>当前位置</span>
+            <span><b class="route-done"></b>已走路线</span>
+            <span><b class="route-pending"></b>后续路线</span>
+            <span id="reference-key"><b class="route-reference"></b>参考路线</span>
+            <span id="floor-note"></span>
           </div>
           <div class="transport">
             <div class="transport-title">
@@ -147,6 +144,20 @@
           </div>
         </section>
         <aside class="inspector" aria-label="轨迹信息">
+          <section class="arrival" aria-label="到达判定">
+            <div class="arrival-header">
+              <h2><i data-icon="flag"></i>最终停点</h2>
+              <span id="verdict"></span>
+            </div>
+            <div class="distances">
+              <div><span>停点距目标</span><output id="stop-distance">—</output></div>
+              <div><span>当前距目标</span><output id="current-distance">—</output></div>
+            </div>
+            <div class="arrival-detail">
+              <p id="arrival-rule">沿可通行路径，小于 3 米计为到达。</p>
+              <button id="jump-stop" type="button">看停点 ↗</button>
+            </div>
+          </section>
           <section class="instruction">
             <h2>
               <i data-icon="text"></i>

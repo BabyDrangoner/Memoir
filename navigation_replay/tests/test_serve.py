@@ -47,7 +47,7 @@ class ArchiveTest(unittest.TestCase):
             }]))
             archive = serve.Archive(root, annotations=root, candidate_views=table)
             self.assertEqual(archive.resource("/archive/annotations/val_seen.json")["9_0"],
-                             {"instruction": "walk", "heading": 1.8, "scan": "scan", "viewpoint": "A"})
+                             {"instruction": "walk", "heading": 1.8, "scan": "scan", "viewpoint": "A", "path": ["A", "B"]})
             self.assertEqual(archive.resource("/archive/candidates/scan.json"), {"A": {"B": 19}})
             with self.assertRaises(FileNotFoundError):
                 archive.resource("/archive/candidates/missing.json")

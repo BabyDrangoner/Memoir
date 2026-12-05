@@ -1,6 +1,5 @@
 import { LocalArchive } from './archive.mjs';
-import { bindSceneView } from './scene-view.mjs';
-import { ReplayMap } from './map.mjs';
+import { PlanPanel, registeredPlan } from './plan-panel.mjs';
 import { Playback } from './playback.mjs';
 import { models } from './models.mjs';
 import { applyConnectivity } from './adapter.mjs';
@@ -10,10 +9,14 @@ import { icon } from './icons.mjs';
 const $ = id => document.getElementById(id);
 const splits = ['val_seen', 'val_unseen'];
 const splitButtons = [...document.querySelectorAll('[data-split]')];
-const map = new ReplayMap($('map'));
+const plan = new PlanPanel($('map'));
 const player = new Playback();
-bindSceneView(() => { if (player.playing) player.seek(player.index); });
 const options = new URLSearchParams(location.search);
+const photoMode = options.get('view') === 'photo';
+if (photoMode) {
+  const { bindSceneView } = await import('./scene-view.mjs');
+  bindSceneView(() => { if (player.playing) player.seek(player.index); });
+}
 let sourceVersion = 0;
 let library, split, selected, lastFrame, imported, archive;
 let selectionVersion = 0;
@@ -63,16 +66,10 @@ function frameRow(step, index) {
   const tag = document.createElement('span');
   tag.className = 'step-tag';
   if (index === 0) tag.textContent = '起点';
-  else if (index === selected.steps.length - 1) tag.textContent = '末视点';
+  else if (index === selected.steps.length - 1) tag.textContent = '停点';
   button.append(number, label, tag);
   li.append(button);
   return li;
-}
-
-function renderMap(ep) {
-  map.setEpisode(ep);
-  $('mode').textContent = map.mode === 'schematic' ? '视点示意图' : ep.floorplan ? '示例平面图' : '场景俯视图 · XY';
-  $('scene').textContent = ep.scene ? ep.scene + (ep.floor ? ' · ' + ep.floor : '') : ep.scan;
 }
 
 function sourceStatus() {
@@ -93,26 +90,24 @@ async function selectEpisode(index) {
   $('frames').scrollTop = 0;
   lastFrame = null;
   $('progress').max = Math.max(1, ep.steps.length - 1);
-  renderMap(ep);
+  plan.setEpisode(ep);
   player.load(ep);
   $('status').textContent = sourceStatus();
-  if (library !== archive || ep.graph) return;
-
-  // Only fetch geometry for the selected scan. Ignore late responses after a switch.
-  try {
-    const located = await archive.locate(ep);
-    if (!located || version !== selectionVersion) return;
-    Object.assign(ep, located);
-    renderMap(ep);
-    player.emit();
-  } catch (error) {
-    if (version === selectionVersion) $('status').textContent = '场景连接图读取失败 · ' + error.message;
-  }
+  if (ep.source === 'synthetic') return;
+  const geometry = library === archive && !ep.graph ? archive.locate(ep, { cameras: photoMode }) : ep;
+  const [graph, registered] = await Promise.allSettled([geometry, registeredPlan(ep.scan)]);
+  if (version !== selectionVersion) return;
+  if (graph.status === 'fulfilled' && graph.value) Object.assign(ep, graph.value);
+  if (registered.status === 'fulfilled' && registered.value) ep.registeredPlan = registered.value;
+  plan.setEpisode(ep);
+  player.emit();
+  if (graph.status === 'rejected') $('status').textContent = '场景连接图读取失败 · ' + graph.reason.message;
+  else if (registered.status === 'rejected') $('status').textContent = '楼层图读取失败 · 正在显示视点示意';
 }
 
 player.addEventListener('change', () => {
   const { index, last, playing } = player;
-  map.setStep(index);
+  plan.setStep(index);
   const row = $('frames').children[index]?.firstElementChild;
   if (row && row !== lastFrame) {
     lastFrame?.removeAttribute('aria-current');
@@ -155,11 +150,15 @@ $('frames').onclick = e => {
 $('prev').onclick = () => player.seek(player.index - 1);
 $('next').onclick = () => player.seek(player.index + 1);
 $('play').onclick = () => player.toggle();
+$('jump-stop').onclick = () => {
+  plan.map.setFloor(null);
+  player.seek(player.last);
+};
 $('progress').oninput = e => player.seek(Number(e.target.value));
 $('speed').onchange = e => player.setSpeed(Number(e.target.value));
-$('fit').onclick = () => map.fit();
-$('enlarge').onclick = () => map.zoom(1.25);
-$('shrink').onclick = () => map.zoom(1 / 1.25);
+$('fit').onclick = () => plan.map.fit();
+$('enlarge').onclick = () => plan.map.zoom(1.25);
+$('shrink').onclick = () => plan.map.zoom(1 / 1.25);
 document.addEventListener('keydown', e => {
   if ($('import-dialog').open || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,select,textarea,[contenteditable]')) return;
   if (e.key === 'ArrowLeft') player.seek(player.index - 1);
@@ -261,8 +260,13 @@ $('files').onchange = async e => {
 };
 
 activate(demo, options.get('split') ?? 'val_seen');
-if (options.get('source') === 'archive') {
+const requestedSource = options.get('source');
+if (requestedSource !== 'demo') {
+  const initialVersion = sourceVersion;
   try {
-    await openArchive(options.get('split'), { id: options.get('episode'), frame: Number(options.get('frame')) });
+    const available = requestedSource === 'archive' || await discoverArchive();
+    if (available && initialVersion === sourceVersion) {
+      await openArchive(options.get('split'), { id: options.get('episode'), frame: Number(options.get('frame')) });
+    }
   } catch (error) { $('status').textContent = '未能打开归档 · ' + error.message; }
 }

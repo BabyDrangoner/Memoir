@@ -133,8 +133,6 @@ main {
 .buttons,
 .actions,
 .sequence-title,
-.map-legend,
-.map-legend span,
 footer,
 .shortcut {
   display: flex;
@@ -244,64 +242,9 @@ h1 {
   height: 100%;
   touch-action: none;
 }
-.map-caption,
-.map-legend,
 .zoom {
   position: absolute;
   z-index: 1;
-}
-.map-caption {
-  left: 22px;
-  top: 18px;
-  max-width: 70%;
-  pointer-events: none;
-  text-shadow: 0 1px 6px #18332b;
-}
-.map-mode {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #d3dbcb;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-.map-mode > span:first-child {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d6c398;
-}
-.map-caption h2 {
-  font-weight: 550;
-  font-size: 21px;
-  margin-top: 5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.map-legend {
-  left: 18px;
-  bottom: 14px;
-  gap: 13px;
-  color: #e7e8da;
-  background: #203932e8;
-  padding: 5px 8px;
-  border-radius: 4px;
-  pointer-events: none;
-}
-.map-legend span {
-  font-size: 10px;
-  gap: 6px;
-}
-.map-legend b {
-  width: 19px;
-  height: 0;
-  border-top: 2px solid #e2c795;
-}
-.map-legend b.dashed {
-  border-top: 2px dashed #b9c7ac;
-}
-.zoom {
   bottom: 15px;
   right: 16px;
   display: flex;
@@ -713,13 +656,6 @@ dialog p {
   .map-viewport {
     height: clamp(300px, 85vw, 430px);
   }
-  .map-caption {
-    left: 14px;
-    top: 12px;
-  }
-  .map-caption h2 {
-    font-size: 18px;
-  }
   .transport {
     padding-block: 14px;
   }
@@ -737,9 +673,6 @@ dialog p {
   }
   .shortcut {
     display: none;
-  }
-  .map-legend {
-    left: 7px;
   }
   .zoom {
     right: 10px;
@@ -762,12 +695,6 @@ dialog p {
 }
 .dialog-label + .dialog-label {
   margin-top: 10px;
-}
-.map-legend b {
-  border-color: #dfad89;
-}
-.map-legend b.dashed {
-  border-color: #d1d7c8;
 }
 
 .visuals.with-photo {
@@ -879,3 +806,103 @@ dialog p {
   }
   .photo-panel:fullscreen { height: 100%; }
 }
+
+/* Keep the drawing area clear of captions; several scans have paths near its edge. */
+.plan-header, .plan-heading, .plan-legend, .plan-legend span, .arrival-header {
+  display: flex;
+  align-items: center;
+}
+.plan-header {
+  min-height: 47px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-heading { gap: 12px; }
+.plan-heading h2 { font-size: 15px; font-weight: 620; }
+.plan-heading h2 i { color: #647c6d; }
+#mode, #floor-note { font-size: 11px; color: var(--dim); }
+#floor-choice {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 4px 6px;
+  background: #f7f8f0;
+}
+.map-viewport { background: #f4f4eb; }
+.plan-legend {
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 9px 18px;
+  border-block: 1px solid var(--line);
+  background: #fafaf4;
+}
+.plan-legend span { gap: 6px; color: #425044; font-size: 11px; }
+.plan-legend b { width: 22px; border-top: 3px solid #28483f; }
+.plan-legend .current-key {
+  box-sizing: content-box;
+  width: 7px;
+  height: 7px;
+  border: 2px solid #315045;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #d0dace;
+  background: #f8faf2;
+}
+.plan-legend .route-pending { border-top: 2px dotted #94682f; }
+.plan-legend .route-reference { border-top: 2px dashed #597c91; }
+#floor-note { margin-left: auto; }
+.map-viewport .zoom { background: #fafbf3f5; border-color: #a4afa2; }
+.map-viewport .zoom button { color: #344b40; }
+.map-viewport .zoom button:hover { background: #e2e7dc; }
+.arrival {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #f7f9f2;
+}
+.arrival-header { justify-content: space-between; gap: 7px; }
+#verdict {
+  font-size: 12px;
+  line-height: 1.5;
+  border-radius: 4px;
+  background: #e5e7df;
+  padding: 2px 7px;
+}
+#verdict[data-state=success] { background: #dfebdc; color: #38573d; }
+#verdict[data-state=failed] { background: #f1e1d4; color: #795136; }
+.distances {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 13px 0 8px;
+}
+.distances > div { display: grid; gap: 3px; }
+.distances > div:nth-child(2) { padding-left: 14px; border-left: 1px solid var(--line); }
+.distances span, #arrival-rule { color: var(--dim); font-size: 11px; }
+.distances output { font: 550 clamp(15px, 1.35vw, 21px) var(--mono); white-space: nowrap; }
+#arrival-rule { line-height: 1.6; }
+@media (max-width: 700px) {
+  .plan-header, .plan-legend { padding-inline: 12px; }
+  .plan-header { flex-wrap: wrap; }
+  .plan-heading { gap: 6px; }
+  .plan-heading h2 { font-size: 14px; }
+  .plan-legend { gap: 10px; }
+  .arrival { padding: 15px 17px; }
+}
+
+.arrival-detail {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+}
+#jump-stop, #floor-note button {
+  color: #41654c;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+#jump-stop:hover, #floor-note button:hover {
+  text-decoration: underline;
+}
+#floor-note button + button { margin-left: 8px; }

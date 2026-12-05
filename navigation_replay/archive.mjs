@@ -48,13 +48,17 @@ export class LocalArchive {
       for (const episode of episodes) {
         const annotation = annotations?.[episode.id];
         if (typeof annotation?.instruction === 'string') episode.instruction = annotation.instruction;
+        if (!episode.reference?.length && annotation?.scan === episode.scan
+          && annotation.path?.[0] === episode.steps[0].viewpoint) {
+          episode.reference = annotation.path;
+        }
       }
       this.bySplit[split] = episodes;
       return episodes;
     });
   }
 
-  async locate(episode) {
+  async locate(episode, { cameras = false } = {}) {
     const scan = episode.scan;
     const file = encodeURIComponent(scan) + '.json';
     const [locate, candidates] = await Promise.all([
@@ -62,9 +66,9 @@ export class LocalArchive {
         const rows = await optionalJson('/archive/graphs/' + file);
         return rows && buildConnectivity(rows, scan);
       }),
-      cached(this.candidates, scan, () => optionalJson('/archive/candidates/' + file)),
+      cameras ? cached(this.candidates, scan, () => optionalJson('/archive/candidates/' + file)) : null,
     ]);
     const located = locate ? locate(episode) : episode;
-    return reconstructCameras(located, this.annotations.get(episode.split)?.[episode.id], candidates);
+    return cameras ? reconstructCameras(located, this.annotations.get(episode.split)?.[episode.id], candidates) : located;
   }
 }

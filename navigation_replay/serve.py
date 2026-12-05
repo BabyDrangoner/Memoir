@@ -41,19 +41,31 @@ def annotation_lookup(path):
         rows = json.load(source)
     instructions = {}
     for row in rows:
+        path_nodes = row.get("path")
+        scan = row.get("scan")
+        has_start = (isinstance(path_nodes, list) and path_nodes
+                     and isinstance(path_nodes[0], str) and path_nodes[0].strip()
+                     and isinstance(scan, str) and scan.strip())
+        valid_path = (has_start and len(path_nodes) > 1
+                      and all(isinstance(node, str) and node.strip() for node in path_nodes))
         for index, instruction in enumerate(row["instructions"]):
             if not isinstance(instruction, str):
                 raise ValueError("Invalid R2R instruction")
             entry = {"instruction": instruction}
-            if row.get("path") and isinstance(row.get("heading"), (int, float)) and math.isfinite(row["heading"]):
-                entry.update(scan=row.get("scan"), viewpoint=row["path"][0], heading=row["heading"])
+            if has_start:
+                entry.update(scan=scan, viewpoint=path_nodes[0])
+                if isinstance(row.get("heading"), (int, float)) and math.isfinite(row["heading"]):
+                    entry["heading"] = row["heading"]
+            if valid_path:
+                entry["path"] = path_nodes
             instructions[f"{row['path_id']}_{index}"] = entry
     return instructions
 
 
 class Archive:
     def __init__(self, predictions=None, connectivity=None, annotations=None,
-                 scans=None, candidate_views=None, views=None):
+                 scans=None, candidate_views=None, views=None, floorplans=None):
+        self.floorplans = floorplans
         self.predictions = predictions
         self.connectivity = connectivity
         self.annotations = annotations
@@ -126,6 +138,12 @@ class Archive:
 
     def resource(self, route):
         """Resolve to a path for streaming or a small object for inline JSON."""
+        if route.startswith("/floorplans/"):
+            if self.floorplans is not None:
+                return self.floorplans.resource(route)
+            if re.fullmatch(r"/floorplans/[A-Za-z0-9_-]+/index\.json", route):
+                return None
+            raise FileNotFoundError(route)
         if route == "/":
             return existing_file(APP, "index.html")
         if re.fullmatch(r"/[A-Za-z0-9_-]+\.(?:mjs|js|css|html|svg|png|ico)", route):
@@ -222,19 +240,25 @@ def main():
     parser.add_argument("--scans-dir", type=Path, help="Matterport v1/scans directory")
     parser.add_argument("--views-dir", type=Path, help="Matterport3DSimulator webgl_imgs directory")
     parser.add_argument("--candidate-views", type=Path, help="Memoir scanvp_candview_relangles.json")
+    parser.add_argument("--floorplans-dir", type=Path, help="Extracted WAY floorplans directory")
     args = parser.parse_args()
     if args.scans_dir is None and os.environ.get("MATTERPORT_DATA_DIR"):
         data = Path(os.environ["MATTERPORT_DATA_DIR"]).expanduser()
         args.scans_dir = data / "v1/scans" if (data / "v1/scans").is_dir() else data
     if args.candidate_views is not None and not args.candidate_views.is_file():
         parser.error(f"Not a file: {args.candidate_views}")
-    for path in (args.pred_dir, args.connectivity_dir, args.annotations_dir, args.scans_dir, args.views_dir):
+    for path in (args.pred_dir, args.connectivity_dir, args.annotations_dir, args.scans_dir, args.views_dir, args.floorplans_dir):
         if path is not None and not path.is_dir():
             parser.error(f"Not a directory: {path}")
 
+    floorplans = None
+    if args.floorplans_dir is not None:
+        from way_floorplans import WayFloorplans
+        floorplans = WayFloorplans(args.floorplans_dir)
+
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.archive = Archive(args.pred_dir, args.connectivity_dir, args.annotations_dir,
-                                 args.scans_dir, args.candidate_views, args.views_dir)
+                                 args.scans_dir, args.candidate_views, args.views_dir, floorplans)
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
