@@ -1,4 +1,5 @@
 import { LocalArchive } from './archive.mjs';
+import { bindSceneView } from './scene-view.mjs';
 import { ReplayMap } from './map.mjs';
 import { Playback } from './playback.mjs';
 import { models } from './models.mjs';
@@ -11,6 +12,7 @@ const splits = ['val_seen', 'val_unseen'];
 const splitButtons = [...document.querySelectorAll('[data-split]')];
 const map = new ReplayMap($('map'));
 const player = new Playback();
+bindSceneView(() => { if (player.playing) player.seek(player.index); });
 const options = new URLSearchParams(location.search);
 let sourceVersion = 0;
 let library, split, selected, lastFrame, imported, archive;
@@ -25,7 +27,7 @@ document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.
 $('model').replaceChildren(...models.map(m => new Option(m.label, m.id)));
 $('model-label').hidden = models.length === 1;
 
-function activate(data, preferred = split) {
+function activate(data, preferred = split, start) {
   sourceVersion++;
   library = data;
   split = data.bySplit[preferred]?.length ? preferred : splits.find(key => data.bySplit[key]?.length);
@@ -39,7 +41,11 @@ function activate(data, preferred = split) {
     const label = ep.title || [ep.id, ep.tour && ('T' + ep.tour + ' · R' + ep.round), ep.robot && ('#' + ep.robot)].filter(Boolean).join(' · ');
     return new Option(label, index);
   }));
-  selectEpisode(0);
+  const list = data.bySplit[split];
+  const index = start?.id ? list.findIndex(ep => ep.id === start.id) : 0;
+  selectEpisode(Math.max(0, index));
+  if (index === -1) $('status').textContent = '此验证集没有轨迹 ' + start.id;
+  else if (Number.isInteger(start?.frame) && start.frame > 1) player.seek(start.frame - 1);
 }
 
 function frameRow(step, index) {
@@ -172,7 +178,7 @@ async function discoverArchive() {
   return discovery;
 }
 
-async function openArchive(preferred) {
+async function openArchive(preferred, start) {
   const request = ++sourceVersion;
   if (player.playing) player.seek(player.index);
   archive = await discoverArchive();
@@ -184,7 +190,7 @@ async function openArchive(preferred) {
   try { await archive.loadSplit(key); }
   finally { if (request === sourceVersion) $('episodes').disabled = false; }
   if (request !== sourceVersion) return false;
-  activate(archive, key);
+  activate(archive, key, start);
   return true;
 }
 
@@ -257,6 +263,6 @@ $('files').onchange = async e => {
 activate(demo, options.get('split') ?? 'val_seen');
 if (options.get('source') === 'archive') {
   try {
-    await openArchive(options.get('split'));
+    await openArchive(options.get('split'), { id: options.get('episode'), frame: Number(options.get('frame')) });
   } catch (error) { $('status').textContent = '未能打开归档 · ' + error.message; }
 }

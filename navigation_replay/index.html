@@ -55,30 +55,61 @@
       </div>
       <div class="workspace">
         <section class="player" aria-label="轨迹回放">
-          <div class="map-viewport">
-            <svg id="map" aria-label="导航路线图" role="img"></svg>
-            <div class="map-caption">
-              <div class="map-mode">
-                <span></span>
-                <span id="mode"></span>
+          <div class="visuals" id="visuals">
+            <div class="map-viewport">
+              <svg id="map" aria-label="导航路线图" role="img"></svg>
+              <div class="map-caption">
+                <div class="map-mode">
+                  <span></span>
+                  <span id="mode"></span>
+                </div>
+                <h2 id="scene"></h2>
               </div>
-              <h2 id="scene"></h2>
+              <div class="map-legend">
+                <span>
+                  <b class="solid"></b>
+                  已走
+                </span>
+                <span>
+                  <b class="dashed"></b>
+                  待回放
+                </span>
+              </div>
+              <div class="zoom">
+                <button id="enlarge" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
+                <button id="shrink" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
+                <button id="fit" aria-label="适应画布" title="适应画布"><i data-icon="fit"></i></button>
+              </div>
             </div>
-            <div class="map-legend">
-              <span>
-                <b class="solid"></b>
-                已走
-              </span>
-              <span>
-                <b class="dashed"></b>
-                待回放
-              </span>
-            </div>
-            <div class="zoom">
-              <button id="enlarge" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
-              <button id="shrink" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
-              <button id="fit" aria-label="适应画布" title="适应画布"><i data-icon="fit"></i></button>
-            </div>
+            <section id="photo-panel" class="photo-panel" aria-label="当前视点实景" hidden>
+              <header class="photo-title">
+                <h2><i data-icon="image"></i>视点实景</h2>
+                <span id="photo-mode"></span>
+              </header>
+              <div class="photo-stage">
+                <img id="photo-image" alt="" hidden />
+                <canvas id="photo-panorama" aria-label="可拖动的视点全景" hidden></canvas>
+                <div class="photo-placeholder" id="photo-placeholder" role="status">
+                  <i data-icon="image"></i>
+                  <span id="photo-message"></span>
+                  <small id="photo-key" hidden></small>
+                </div>
+              </div>
+              <div class="photo-toolbar">
+                <label class="photo-attach" title="从电脑读取场景图像">
+                  <i data-icon="folder"></i>选择图像目录
+                  <input id="photo-files" type="file" aria-label="选择图像目录" webkitdirectory multiple />
+                </label>
+                <div class="photo-actions">
+                  <button id="photo-reset" aria-label="复位全景视角" title="复位视角" hidden>
+                    <i data-icon="reset"></i>
+                  </button>
+                  <button id="photo-fullscreen" aria-label="全屏查看实景" title="全屏查看">
+                    <i data-icon="fit"></i>
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
           <div class="transport">
             <div class="transport-title">

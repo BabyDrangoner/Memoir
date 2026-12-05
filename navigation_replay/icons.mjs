@@ -10,6 +10,9 @@ const paths = {
   speed: 'M4 17a9 9 0 1 1 16 0M12 14l4-5M6 18h12',
   text: 'M4 5h16v11H9l-5 4zm4 4h8m-8 3h5',
   list: 'M8 5h12M8 12h12M8 19h12M3 5h.1M3 12h.1M3 19h.1',
+  image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15 8h.1',
+  folder: 'M3 7V5h6l2 2h10v12H3z',
+  reset: 'M4 9a8 8 0 1 1-1 7m1-12v6h6',
   close: 'm6 6 12 12m0-12L6 18',
 };
 export function icon(name) {

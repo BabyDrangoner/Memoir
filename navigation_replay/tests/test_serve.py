@@ -37,6 +37,73 @@ class ArchiveTest(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 archive.resource("/archive/instructions/val_unseen.json")
 
+    def test_annotations_and_candidate_view_indices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            table = root / "candidates.json"
+            table.write_text(json.dumps({"scan_A": {"B": [19, 0.4, -0.2, 0.7], "C": [36]}}))
+            (root / "R2R_val_seen.json").write_text(json.dumps([{
+                "path_id": 9, "instructions": ["walk"], "heading": 1.8, "scan": "scan", "path": ["A", "B"]
+            }]))
+            archive = serve.Archive(root, annotations=root, candidate_views=table)
+            self.assertEqual(archive.resource("/archive/annotations/val_seen.json")["9_0"],
+                             {"instruction": "walk", "heading": 1.8, "scan": "scan", "viewpoint": "A"})
+            self.assertEqual(archive.resource("/archive/candidates/scan.json"), {"A": {"B": 19}})
+            with self.assertRaises(FileNotFoundError):
+                archive.resource("/archive/candidates/missing.json")
+
+    def test_panorama_alternatives_and_fixed_photo_match_without_predictions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scans = root / "scans"
+            directory = scans / "room/matterport_skybox_images"
+            directory.mkdir(parents=True)
+            views = root / "imgs"
+            views.mkdir()
+            archive = serve.Archive(scans=scans, views=views)
+            base = "/panoramas/room/abc/"
+            url = base + "index.json"
+            (views / "room_abcdef_0.1_0.png").touch()
+            (views / "other_abc_0.1_0.png").touch()
+            self.assertEqual(archive.resource(url), {"missing": True})
+            photo = views / "room_abc_0.7_-1.8e-05.png"
+            photo.touch()
+            (views / "room_abc_0.8_0.png").touch()
+            self.assertEqual(archive.resource(url), {"image": base + "view.png", "heading": 0.7,
+                                                     "elevation": -1.8e-05})
+            self.assertEqual(archive.resource(base + "view.png"), photo.resolve())
+            strip = directory / "abc_skybox_small.jpg"
+            strip.touch()
+            self.assertEqual(archive.resource(url), {"strip": base + "strip.jpg"})
+            self.assertEqual(archive.resource(base + "strip.jpg"), strip.resolve())
+            for face in range(6):
+                (directory / f"abc_skybox{face}_sami.jpg").touch()
+            manifest = archive.resource(url)
+            self.assertEqual(manifest, {"faces": [base + f"{face}.jpg" for face in range(6)]})
+            for index, face_url in enumerate(manifest["faces"]):
+                self.assertEqual(archive.resource(face_url).name, f"abc_skybox{index}_sami.jpg")
+            (directory / "abc_skybox0_sami.jpg").unlink()
+            self.assertEqual(archive.resource(url), {"strip": base + "strip.jpg"})
+
+    def test_panorama_cannot_follow_files_outside_configured_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "assets"
+            assets.mkdir()
+            outside = root / "outside.jpg"
+            outside.touch()
+            images = assets / "room/matterport_skybox_images"
+            images.mkdir(parents=True)
+            (images / "A_skybox_small.jpg").symlink_to(outside)
+            (assets / "room_A_0.1_0.png").symlink_to(outside)
+            archive = serve.Archive(scans=assets, views=assets)
+            self.assertEqual(archive.resource("/panoramas/room/A/index.json"), {"missing": True})
+            for route in ("/panoramas/room/A/strip.jpg", "/panoramas/room/A/view.png",
+                          "/panoramas/../A/index.json", "/panoramas/room/A/6.jpg",
+                          "/panoramas/room/A/%2e%2e"):
+                with self.subTest(route=route), self.assertRaises(FileNotFoundError):
+                    archive.resource(route)
+
     def test_absent_archive_traversal_and_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

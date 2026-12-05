@@ -66,20 +66,20 @@ export function buildConnectivity(rows, scan) {
   checkedList(rows, 'connectivity');
   const nodes = [];
   const edges = [];
-  const positions = new Map();
+  const byId = new Map();
   rows.forEach((row, index) => {
     if (typeof row?.included !== 'boolean') throw new Error(`connectivity[${index}] 缺少 included`);
     if (!row.included) return;
     const id = identifier(row.image_id, 'image_id');
-    if (positions.has(id)) throw new Error(`连接图中视点重复 · ${id}`);
+    if (byId.has(id)) throw new Error(`连接图中视点重复 · ${id}`);
     if (!Array.isArray(row.pose) || row.pose.length !== 16) throw new Error(`${id} 缺少 4×4 位姿矩阵`);
     const position = [row.pose[3], row.pose[7], row.pose[11]];
-    if (!position.every(Number.isFinite)) throw new Error(`${id} 的坐标无效`);
+    if (!row.pose.every(Number.isFinite)) throw new Error(`${id} 的位姿无效`);
     if (!Array.isArray(row.unobstructed) || row.unobstructed.length !== rows.length
       || !row.unobstructed.every(value => typeof value === 'boolean')) {
       throw new Error(`${id} 的连接关系无效`);
     }
-    positions.set(id, position);
+    byId.set(id, { position, pose: row.pose });
     nodes.push({ id, position });
   });
   rows.forEach((row, i) => {
@@ -94,9 +94,9 @@ export function buildConnectivity(rows, scan) {
   return function locate(episode) {
     if (episode.scan !== scan) throw new Error(`连接图 ${scan} 与轨迹场景 ${episode.scan} 不匹配`);
     const steps = episode.steps.map(step => {
-      const position = positions.get(step.viewpoint);
-      if (!position) throw new Error(`${scan} 的连接图缺少视点 ${step.viewpoint}`);
-      return { ...step, position };
+      const point = byId.get(step.viewpoint);
+      if (!point) throw new Error(`${scan} 的连接图缺少视点 ${step.viewpoint}`);
+      return { ...step, ...point };
     });
     return { ...episode, steps, graph };
   };
@@ -106,4 +106,35 @@ export function applyConnectivity(episodes, rows, scan) {
   if (!episodes.some(ep => ep.scan === scan)) throw new Error(`当前轨迹中没有场景 ${scan}`);
   const locate = buildConnectivity(rows, scan);
   return episodes.map(ep => ep.scan === scan ? locate(ep) : ep);
+}
+
+/** Reconstruct only the Memoir archive's known camera inputs. The physical
+ * route may visit several nodes in one action; only its endpoint enters MatterSim.
+ * A terminal stop-node relocation is indistinguishable from a final move here.
+ */
+export function reconstructCameras(episode, annotation, candidates) {
+  const turn = Math.PI * 2;
+  const increment = turn / 12;
+  const steps = episode.steps.map((step, index, route) => {
+    if (index === 0) {
+      if (annotation?.scan !== episode.scan || annotation?.viewpoint !== step.viewpoint
+        || !Number.isFinite(annotation?.heading)) return step;
+      // MatterSim::setHeadingElevation normalizes, rounds to nearest 30°, then wraps.
+      let heading = annotation.heading % turn;
+      if (heading < 0) heading += turn;
+      heading = (Math.round(heading / increment) % 12) * increment;
+      return { ...step, camera: { heading, elevation: 0, source: 'annotation' } };
+    }
+    if (route[index + 1]?.segment === step.segment) return { ...step, transit: true };
+    const view = candidates?.[route[index - 1].viewpoint]?.[step.viewpoint];
+    if (!Number.isInteger(view) || view < 0 || view >= 36) return step;
+    const camera = {
+      heading: (view % 12) * increment,
+      elevation: (Math.floor(view / 12) - 1) * increment,
+      source: 'candidate',
+    };
+    if (index === route.length - 1) camera.terminalUnconfirmed = true;
+    return { ...step, camera };
+  });
+  return { ...episode, steps };
 }

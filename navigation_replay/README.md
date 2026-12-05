@@ -31,6 +31,35 @@ python3 navigation_replay/serve.py \
 
 可直接进入 [val_seen](http://127.0.0.1:8765/?source=archive&split=val_seen) 或 [val_unseen](http://127.0.0.1:8765/?source=archive&split=val_unseen)。服务按所选 split 加载预测和指令，再按所选 scan 加载连接图。同一目录有多个预测版本时，读取顺序为完整结果、detail、submit。指令通过 `R2R_<split>_enc.json` 或 `R2R_<split>.json` 中的 `path_id` 和指令下标匹配。每个场景的位姿与连边在浏览器中共享。
 
+## 实景与全景
+
+地图与实景窗口共用同一帧。图像按 `scan` 和 `viewpoint` 精确匹配。全景支持拖动环视、复位和全屏。固定视角照片保留拍摄方向。当前视点缺少文件时，窗口会清空并显示所需的场景和视点 ID。
+
+在「选择图像目录」中选取本地 `<scan>/matterport_skybox_images` 文件夹，或选取包含多个场景的 `scans`。直接选取名为 `matterport_skybox_images` 的文件夹时，文件会绑定到当前场景。图片由浏览器本地读取，刷新后可重新选择。
+
+本地服务也可在启动时指定图像和可选的朝向数据。
+
+```sh
+python3 navigation_replay/serve.py \
+  --pred-dir /path/to/run/preds \
+  --connectivity-dir /path/to/connectivity \
+  --annotations-dir /path/to/annotations \
+  --scans-dir /path/to/v1/scans \
+  --candidate-views /path/to/scanvp_candview_relangles.json \
+  --views-dir /path/to/Matterport3DSimulator/webgl_imgs
+```
+
+| 来源 | 所需文件 | 回放表现 |
+| --- | --- | --- |
+| Matterport3D RGB 全景 | `<scan>/matterport_skybox_images/<viewpoint>_skybox0_sami.jpg` 至 `_skybox5_sami.jpg`，或一张 `<viewpoint>_skybox_small.jpg` 六面横拼图 | 按当前位置渲染可旋转的透视画面 |
+| MatterSim 定向截图 | `<scan>_<viewpoint>_<heading>_<elevation>.png`，角度单位为弧度 | 显示该视点已有照片，视角固定 |
+
+原始图像可从 [Matterport3D 项目](https://niessner.github.io/Matterport/)申请。模拟器附带少量[固定视角参考截图](https://github.com/peteanderson80/Matterport3DSimulator/tree/master/webgl_imgs)。代码仓库仅存回放代码和测试，图像保存在本地数据目录。
+
+Memoir 归档利用起点标注和每次移动的候选视角重建相机方向。每个全景使用该视点连接图中的旋转矩阵。多跳动作途经点仅展示全景，末段可能含停止后的路径补记，其方向标为推算。没有朝向资料时可自由环视。
+
+可通过查询参数 `episode` 和 `frame`（从 1 起算）打开指定帧。同一指令 ID 有多条记录时选择归档中的第一条。例如，step 6768、seed 0 的完整预测配合上述参考截图，可查看 [val_seen 轨迹 655_0 第 3 帧](http://127.0.0.1:8765/?source=archive&split=val_seen&episode=655_0&frame=3) 和 [val_unseen 轨迹 3785_0 第 1 帧](http://127.0.0.1:8765/?source=archive&split=val_unseen&episode=3785_0&frame=1)。
+
 ## 扩展模型与面板
 
 `models.mjs` 注册可选模型的导入适配器。新增一项 `{ id, label, decode }`，浏览器就会显示模型选择器。适配器实现 `decode(payload, { split, filename })`，返回以下格式的 episode 列表。

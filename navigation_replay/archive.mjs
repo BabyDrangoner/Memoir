@@ -1,4 +1,4 @@
-import { buildConnectivity, readMemoir } from './adapter.mjs';
+import { buildConnectivity, readMemoir, reconstructCameras } from './adapter.mjs';
 
 async function optionalJson(url) {
   const response = await fetch(url);
@@ -31,6 +31,8 @@ export class LocalArchive {
     this.bySplit = {};
     this.pendingSplits = new Map();
     this.graphs = new Map();
+    this.candidates = new Map();
+    this.annotations = new Map();
   }
 
   get episodes() { return Object.values(this.bySplit).flat(); }
@@ -39,11 +41,13 @@ export class LocalArchive {
     return cached(this.pendingSplits, split, async () => {
       const [payload, annotations] = await Promise.all([
         optionalJson('/archive/' + split + '.json'),
-        optionalJson('/archive/instructions/' + split + '.json'),
+        optionalJson('/archive/annotations/' + split + '.json'),
       ]);
       const episodes = readMemoir(payload, { split });
+      this.annotations.set(split, annotations);
       for (const episode of episodes) {
-        if (typeof annotations?.[episode.id] === 'string') episode.instruction = annotations[episode.id];
+        const annotation = annotations?.[episode.id];
+        if (typeof annotation?.instruction === 'string') episode.instruction = annotation.instruction;
       }
       this.bySplit[split] = episodes;
       return episodes;
@@ -52,10 +56,15 @@ export class LocalArchive {
 
   async locate(episode) {
     const scan = episode.scan;
-    const locate = await cached(this.graphs, scan, async () => {
-      const rows = await optionalJson('/archive/graphs/' + encodeURIComponent(scan) + '.json');
-      return rows && buildConnectivity(rows, scan);
-    });
-    return locate ? locate(episode) : null;
+    const file = encodeURIComponent(scan) + '.json';
+    const [locate, candidates] = await Promise.all([
+      cached(this.graphs, scan, async () => {
+        const rows = await optionalJson('/archive/graphs/' + file);
+        return rows && buildConnectivity(rows, scan);
+      }),
+      cached(this.candidates, scan, () => optionalJson('/archive/candidates/' + file)),
+    ]);
+    const located = locate ? locate(episode) : episode;
+    return reconstructCameras(located, this.annotations.get(episode.split)?.[episode.id], candidates);
   }
 }

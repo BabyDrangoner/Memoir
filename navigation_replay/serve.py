@@ -2,9 +2,12 @@
 
 import argparse
 import json
+import math
 import mimetypes
+import os
 import re
 import shutil
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,7 +18,7 @@ SPLITS = ("val_seen", "val_unseen")
 
 
 def existing_file(directory, name):
-    """All callers provide a single validated basename. Keep symlinks inside their root."""
+    """Keep validated relative paths and their resolved symlinks inside the configured root."""
     if directory is None:
         raise FileNotFoundError(name)
     path = (directory / name).resolve()
@@ -33,7 +36,7 @@ def first_existing(directory, names):
     raise FileNotFoundError(names[0])
 
 
-def instruction_lookup(path):
+def annotation_lookup(path):
     with path.open(encoding="utf-8") as source:
         rows = json.load(source)
     instructions = {}
@@ -41,20 +44,85 @@ def instruction_lookup(path):
         for index, instruction in enumerate(row["instructions"]):
             if not isinstance(instruction, str):
                 raise ValueError("Invalid R2R instruction")
-            instructions[f"{row['path_id']}_{index}"] = instruction
+            entry = {"instruction": instruction}
+            if row.get("path") and isinstance(row.get("heading"), (int, float)) and math.isfinite(row["heading"]):
+                entry.update(scan=row.get("scan"), viewpoint=row["path"][0], heading=row["heading"])
+            instructions[f"{row['path_id']}_{index}"] = entry
     return instructions
 
 
 class Archive:
-    def __init__(self, predictions=None, connectivity=None, annotations=None):
+    def __init__(self, predictions=None, connectivity=None, annotations=None,
+                 scans=None, candidate_views=None, views=None):
         self.predictions = predictions
         self.connectivity = connectivity
         self.annotations = annotations
+        self.scans = scans
+        self.candidate_views = candidate_views
+        self.views = views
 
     def prediction(self, split):
         return first_existing(self.predictions, [
             f"{split}.json", f"detail_{split}.json", f"submit_{split}.json",
         ])
+
+    @lru_cache(maxsize=1)
+    def candidates(self):
+        if self.candidate_views is None:
+            raise FileNotFoundError("candidate views")
+        with self.candidate_views.open(encoding="utf-8") as source:
+            records = json.load(source)
+        scans = {}
+        for key, neighbors in records.items():
+            scan, viewpoint = key.rsplit("_", 1)
+            scans.setdefault(scan, {})[viewpoint] = {
+                neighbor: fields[0] for neighbor, fields in neighbors.items()
+                if isinstance(fields, list) and fields and type(fields[0]) is int and 0 <= fields[0] < 36
+            }
+        return scans
+
+    def fixed_view(self, scan, viewpoint):
+        if self.views is None:
+            raise FileNotFoundError(viewpoint)
+        prefix = f"{scan}_{viewpoint}_"
+        number = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+        view_pattern = re.compile(re.escape(prefix) + f"({number})_({number})" + r"\.png")
+        for path in sorted(self.views.glob(prefix + "*.png")):
+            match = view_pattern.fullmatch(path.name)
+            if match:
+                heading, elevation = map(float, match.groups())
+                if math.isfinite(heading) and math.isfinite(elevation):
+                    try:
+                        return existing_file(self.views, path.name), heading, elevation
+                    except FileNotFoundError:
+                        continue
+        raise FileNotFoundError(viewpoint)
+
+    def panorama(self, scan, viewpoint, asset):
+        base = f"/panoramas/{scan}/{viewpoint}/"
+        prefix = f"{scan}/matterport_skybox_images/{viewpoint}_skybox"
+        if asset == "view.png":
+            return self.fixed_view(scan, viewpoint)[0]
+        if asset == "strip.jpg":
+            return existing_file(self.scans, prefix + "_small.jpg")
+        if asset != "index.json":
+            return existing_file(self.scans, prefix + asset[0] + "_sami.jpg")
+        try:
+            for face in range(6):
+                existing_file(self.scans, f"{prefix}{face}_sami.jpg")
+            return {"faces": [base + f"{face}.jpg" for face in range(6)]}
+        except FileNotFoundError:
+            pass
+        try:
+            existing_file(self.scans, prefix + "_small.jpg")
+            return {"strip": base + "strip.jpg"}
+        except FileNotFoundError:
+            pass
+        try:
+            _, heading, elevation = self.fixed_view(scan, viewpoint)
+            return {"image": base + "view.png", "heading": heading, "elevation": elevation}
+        except FileNotFoundError:
+            return {"missing": True}
 
     def resource(self, route):
         """Resolve to a path for streaming or a small object for inline JSON."""
@@ -62,6 +130,10 @@ class Archive:
             return existing_file(APP, "index.html")
         if re.fullmatch(r"/[A-Za-z0-9_-]+\.(?:mjs|js|css|html|svg|png|ico)", route):
             return existing_file(APP, route[1:])
+        match = re.fullmatch(r"/panoramas/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)/"
+                             r"(index\.json|[0-5]\.jpg|strip\.jpg|view\.png)", route)
+        if match:
+            return self.panorama(*match.groups())
         if self.predictions is None:
             raise FileNotFoundError(route)
         if route == "/archive/index.json":
@@ -81,13 +153,22 @@ class Archive:
         match = re.fullmatch(r"/archive/graphs/([A-Za-z0-9_-]+)\.json", route)
         if match:
             return existing_file(self.connectivity, f"{match[1]}_connectivity.json")
-        match = re.fullmatch(r"/archive/instructions/(val_seen|val_unseen)\.json", route)
+        match = re.fullmatch(r"/archive/candidates/([A-Za-z0-9_-]+)\.json", route)
         if match:
-            split = match[1]
+            result = self.candidates().get(match[1])
+            if result is None:
+                raise FileNotFoundError(route)
+            return result
+        match = re.fullmatch(r"/archive/(instructions|annotations)/(val_seen|val_unseen)\.json", route)
+        if match:
+            split = match[2]
             path = first_existing(self.annotations, [
                 f"R2R_{split}_enc.json", f"R2R_{split}.json",
             ])
-            return instruction_lookup(path)
+            result = annotation_lookup(path)
+            if match[1] == "instructions":
+                return {key: entry["instruction"] for key, entry in result.items()}
+            return result
         raise FileNotFoundError(route)
 
 
@@ -138,13 +219,22 @@ def main():
     parser.add_argument("--pred-dir", type=Path, help="Memoir preds directory")
     parser.add_argument("--connectivity-dir", type=Path, help="Matterport connectivity JSON directory")
     parser.add_argument("--annotations-dir", type=Path, help="R2R instruction JSON directory")
+    parser.add_argument("--scans-dir", type=Path, help="Matterport v1/scans directory")
+    parser.add_argument("--views-dir", type=Path, help="Matterport3DSimulator webgl_imgs directory")
+    parser.add_argument("--candidate-views", type=Path, help="Memoir scanvp_candview_relangles.json")
     args = parser.parse_args()
-    for path in (args.pred_dir, args.connectivity_dir, args.annotations_dir):
+    if args.scans_dir is None and os.environ.get("MATTERPORT_DATA_DIR"):
+        data = Path(os.environ["MATTERPORT_DATA_DIR"]).expanduser()
+        args.scans_dir = data / "v1/scans" if (data / "v1/scans").is_dir() else data
+    if args.candidate_views is not None and not args.candidate_views.is_file():
+        parser.error(f"Not a file: {args.candidate_views}")
+    for path in (args.pred_dir, args.connectivity_dir, args.annotations_dir, args.scans_dir, args.views_dir):
         if path is not None and not path.is_dir():
             parser.error(f"Not a directory: {path}")
 
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
-        server.archive = Archive(args.pred_dir, args.connectivity_dir, args.annotations_dir)
+        server.archive = Archive(args.pred_dir, args.connectivity_dir, args.annotations_dir,
+                                 args.scans_dir, args.candidate_views, args.views_dir)
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
