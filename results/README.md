@@ -1,5 +1,21 @@
 # Memoir 实验结果
 
+## 世界模型导航结果对比（Table II）
+
+![IR2R Table II：U08 与历史模型的六项导航指标，按 val_seen 和 val_unseen 分列](20261130-table-ii-multiseed/table-ii.png)
+
+U08 在 val_seen 沿用历史模型的 **batch 4**，三个推理 seed 的 SR 为 **73.69 ± 0.20%**，SPL 为 **68.46 ± 0.18%**。val_unseen 的 **batch 2** 三种子结果为 **78.29 ± 0.33% SR、73.92 ± 0.26% SPL**。表中单列 **batch 8 的 seed 0**，方便查阅 4060 上最快设置的成绩。每个 seed 覆盖 val_seen 的 1,011 条指令或 val_unseen 的 2,349 条指令。[模型与完整评测报告](20261205-u08-evaluation/README.md) · [U08 代码和冻结配置](../experiments/u08/README.md)
+
+在 RTX 4060 Laptop 上，batch 8 在 198 条指令的六档测速中吞吐最高。它在全量 val_unseen 上耗时 **45.69 分钟**，比同机 batch 2 快 **1.74 倍**。固定 seed 0 后，batch 8 成功 1,830 条，batch 2 成功 1,843 条，SR 和 SPL 分别相差 −0.55 和 −0.49 个百分点。[测速明细](20261205-u08-4060-throughput/README.md) · [同 seed 逐指令对照](20261205-u08-batch-quality/README.md)
+
+历史七个模型均使用 batch 4，表中给出 seed 0、1、2 的均值和样本标准差。作者 Memoir 行沿用论文的三次运行汇总。各列粗体仅比较该划分上 batch 4、三个 seed 的实验均值。
+
+两行 2×512 Mamba-2 共用第 1,000 步预训练检查点。纯预训练行搭配作者发布的 IR2R 策略，检索上限为 10。后训练行采用第 15,001 步的 IR2R 策略，检索上限为 20。[2×512 纯预训练评测报告](20261129-author-policy-pretrain-2x512/README.md)
+
+两行 4×768 Mamba-2 共用第 5,000 步纯预训练权重，评测均使用 H=5、P=10。纯预训练行搭配作者的 IR2R 导航策略和编码器，后训练行使用第 10,103 步的导航模型。[4×768 纯预训练评测报告](20261129-author-policy-pretrain-4x768/README.md)
+
+[原尺寸 PNG](20261130-table-ii-multiseed/table-ii.png) · [矢量 PDF](20261130-table-ii-multiseed/table-ii.pdf) · [Markdown 表格](20261130-table-ii-multiseed/table-ii.md) · [逐 seed 全部指标](20261130-table-ii-multiseed/per-seed.tsv) · [历史七组模型的终端监控日志](20261130-table-ii-multiseed/monitor.log) · [历史 seed 0 表](20261124-world-model-comparison/table-ii.md)
+
 ## STOP 决策与最终停点
 
 在 Loop 第 6,004 步底座上，只训练 12,385 个 STOP 残差参数。下表使用同一组 2,349 条 IR2R val_unseen 指令，seed 0、H=5、P=10、batch 2。第 8 轮相对底座救回 44 条、损失 34 条。续训至第 16 轮后，成功总数持平，SPL 再提高 0.49 个百分点。底座曾按这一验证集的 SR 选出。
@@ -22,18 +38,6 @@
 ## Loop 预训练第 3,000 步导航评估
 
 在作者 IR2R 导航策略下，val_seen 的 SR / SPL 为 72.90% / 66.69%，val_unseen 为 77.74% / 73.20%。固定 seed 0 后，复测的 2,349 条 val_unseen 轨迹与首次评估逐条一致。[评估报告与指标复算](20261129-loop-best3000-validation/README.md)
-
-## 世界模型导航结果对比（Table II）
-
-![七个固定检查点在三个评测 seed 上的导航指标均值与样本标准差](20261130-table-ii-multiseed/table-ii.png)
-
-七个模型在同一检查点上补跑了 seed 1 和 2，共 28 次完整评测。表中汇总 seed 0、1、2 的均值和样本标准差。每次覆盖 1,011 条 val_seen 指令和 2,349 条 val_unseen 指令。作者 Memoir 行沿用论文的三次运行汇总。
-
-两行 2×512 Mamba-2 共用第 1,000 步预训练检查点。纯预训练行搭配作者发布的 IR2R 策略，检索上限为 10。后训练行采用第 15,001 步的 IR2R 策略，检索上限为 20。粗体标出七组实验中各列按未舍入数值比较的最优结果。[2×512 纯预训练评测报告](20261129-author-policy-pretrain-2x512/README.md)
-
-两行 4×768 Mamba-2 共用第 5,000 步纯预训练权重，评测均使用 H=5、P=10。纯预训练行搭配作者的 IR2R 导航策略和编码器，后训练行使用第 10,103 步的导航模型。[4×768 纯预训练评测报告](20261129-author-policy-pretrain-4x768/README.md)
-
-[原尺寸 PNG](20261130-table-ii-multiseed/table-ii.png) · [矢量 PDF](20261130-table-ii-multiseed/table-ii.pdf) · [Markdown 表格](20261130-table-ii-multiseed/table-ii.md) · [逐 seed 全部指标](20261130-table-ii-multiseed/per-seed.tsv) · [终端监控日志](20261130-table-ii-multiseed/monitor.log) · [历史 seed 0 表](20261124-world-model-comparison/table-ii.md)
 
 ## 混合世界模型预训练第 5,000 步
 

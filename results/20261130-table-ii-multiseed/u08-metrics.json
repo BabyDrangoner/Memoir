@@ -1,0 +1,179 @@
+{
+  "groups": {
+    "seen_b4": {
+      "split": "val_seen",
+      "batch_size": 4,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "mean": {
+        "TL": 11.632950758298357,
+        "NE": 2.974822874200323,
+        "nDTW": 74.84796106271513,
+        "SR": 73.68941641938675,
+        "SPL": 68.4646642207696,
+        "t-nDTW": 62.77490233474226
+      },
+      "sample_sd": {
+        "TL": 0.04670112489749791,
+        "NE": 0.02420696155274485,
+        "nDTW": 0.1968476389460468,
+        "SR": 0.1978239366963379,
+        "SPL": 0.17508036414227277,
+        "t-nDTW": 0.1940849436586874
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "metrics": {
+            "TL": 11.682655600377947,
+            "NE": 2.979106006346798,
+            "nDTW": 74.63093945689221,
+            "SR": 73.49159248269041,
+            "SPL": 68.26282911233473,
+            "t-nDTW": 62.5840722841596
+          },
+          "source_metrics_sha256": "98e215354f52bc78153265d7e18fb782d8f3f4b3a33fdbf8a656add48271b33d"
+        },
+        {
+          "seed": 1,
+          "metrics": {
+            "TL": 11.589985729161604,
+            "NE": 2.9966023882004835,
+            "nDTW": 75.0149971585619,
+            "SR": 73.68941641938675,
+            "SPL": 68.57558555729683,
+            "t-nDTW": 62.768548581909045
+          },
+          "source_metrics_sha256": "ebe4e214779028945ccd54e82e1679da935e2925ed327a9a211806ce4bed9f18"
+        },
+        {
+          "seed": 2,
+          "metrics": {
+            "TL": 11.62621094535552,
+            "NE": 2.9487602280536866,
+            "nDTW": 74.89794657269128,
+            "SR": 73.88724035608308,
+            "SPL": 68.55557799267726,
+            "t-nDTW": 62.972086138158126
+          },
+          "source_metrics_sha256": "edeae529175b82545500bd41e90f0c8904891d296f17e2f3204efb0469e0ed32"
+        }
+      ]
+    },
+    "unseen_b2": {
+      "split": "val_unseen",
+      "batch_size": 2,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "mean": {
+        "TL": 10.352383265536446,
+        "NE": 2.504146324939218,
+        "nDTW": 79.59250981682084,
+        "SR": 78.28863346104725,
+        "SPL": 73.9190159142308,
+        "t-nDTW": 66.20162308010818
+      },
+      "sample_sd": {
+        "TL": 0.027805030821016267,
+        "NE": 0.01502755045672399,
+        "nDTW": 0.14539266571652765,
+        "SR": 0.3324925362242127,
+        "SPL": 0.2648150443546097,
+        "t-nDTW": 0.40970832491192316
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "metrics": {
+            "TL": 10.384314759520189,
+            "NE": 2.519826401531779,
+            "nDTW": 79.45526362426668,
+            "SR": 78.45891868880375,
+            "SPL": 73.9730103036239,
+            "t-nDTW": 65.74059883980125
+          },
+          "access_id": "SR2-20261204-U08",
+          "source_metrics_sha256": "0e90f82cc9e78a0f01745edacbab3ff02fe38f4be2242fbb29690b583a9a577f",
+          "predictions_sha256": "9fc3a2408cf4b7659127f6ca29314111e367137a0bcc009f38e93780e56fdbcf"
+        },
+        {
+          "seed": 1,
+          "metrics": {
+            "TL": 10.339316571481708,
+            "NE": 2.5027427974421177,
+            "nDTW": 79.57739738171368,
+            "SR": 77.90549169859514,
+            "SPL": 73.63136480693733,
+            "t-nDTW": 66.34019283304606
+          },
+          "access_id": "U08M-20261204-B2S1",
+          "source_metrics_sha256": "1b3c5dd45fffc0ad200dababc20c4ff10f6dbc686ff65fd1e71bccaf27a131e2",
+          "predictions_sha256": "4bbea6d2bd02db4944444ab197c9100af39f5f79de45ff8301c20762c83aa066"
+        },
+        {
+          "seed": 2,
+          "metrics": {
+            "TL": 10.33351846560744,
+            "NE": 2.4898697758437582,
+            "nDTW": 79.74486844448214,
+            "SR": 78.50148999574287,
+            "SPL": 74.15267263213117,
+            "t-nDTW": 66.5240775674772
+          },
+          "access_id": "U08M-20261204-B2S2",
+          "source_metrics_sha256": "d75c6b0d0b908943c22e32c6e3c8b5b312a8008e41d1b18ef22a705f5f488912",
+          "predictions_sha256": "f2d5abb47c688e4b99a9d9f180d3e53be9085bd338b293a528614ad32c815f3e"
+        }
+      ]
+    },
+    "unseen_b8": {
+      "split": "val_unseen",
+      "batch_size": 8,
+      "seeds": [
+        0
+      ],
+      "mean": {
+        "TL": 10.385786174268874,
+        "NE": 2.5652390829028757,
+        "nDTW": 79.15886383213986,
+        "SR": 77.90549169859514,
+        "SPL": 73.48478101544325,
+        "t-nDTW": 65.7962395748112
+      },
+      "sample_sd": null,
+      "per_seed": [
+        {
+          "seed": 0,
+          "metrics": {
+            "TL": 10.385786174268874,
+            "NE": 2.5652390829028757,
+            "nDTW": 79.15886383213986,
+            "SR": 77.90549169859514,
+            "SPL": 73.48478101544325,
+            "t-nDTW": 65.7962395748112
+          },
+          "access_id": "U08SPD3-20261205-F08",
+          "source_metrics_sha256": "3f514ba55e6a7d45f45f1322e263bfbe7a33685059d77384c442224001359f4a",
+          "predictions_sha256": "a6da5638e211a60db1e20dd8df2cb998aeeb1bb5a0a842f51f12b807dd317828"
+        }
+      ]
+    }
+  },
+  "original_method_sha256": "5c0bef997aaa57561ba89c98c26fb475d4255cf03e03335f826d1f16c78a9222",
+  "source_sha256": {
+    "../20261205-u08-b4-val-seen/summary.json": "d8c00660f6b1763c61388db685622678f8b614481a7b6aa9188e55123072b5be",
+    "../20261204-u08-batch-seed/summary.json": "810d07306a36417f0ef5a1c744b164894c1ff6bebb00d72728b84255567dd11c",
+    "../20261205-u08-batch-quality/summary.json": "a3b9255ae53d3f8736f8cbb82c4ef2c5ae602d74ed59d9d16e49a30dd9302805",
+    "../20261205-u08-batch-quality/protocol.json": "45bf743d90da4db1def3c745346cd0a973ada03b3886364fb93094ed80fcf72e"
+  },
+  "archive_outputs_sha256": {
+    "memoir-author-nav-pretrain-4x768-20261129/tools/recompute_metrics.py": "de7f25d14d51184d3db65836dc130d95f6e8cfc30e74bca0f5a91ff2f65a80a8"
+  },
+  "tour_metric": "t-nDTW in percent, tour-length weighted, boundary-constrained, using action-segment heads in original tour order"
+}

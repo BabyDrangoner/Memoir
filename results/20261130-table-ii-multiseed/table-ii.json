@@ -2,13 +2,15 @@
   "caption": "IR2R navigation performance with persistent memory and retrieval",
   "decimals": 2,
   "notes": [
-    "Memoir (GR-DUET) gives the three-run results from Table II of Memoir v2. Bold marks the best unrounded value in each column across our seven experiments.",
-    "TL and NE are in meters. Other metrics use a 0–100 scale. Our values are mean ± sample standard deviation (n = 3) over evaluation seeds 0, 1 and 2 for each fixed checkpoint. Batch size is 4 with 1,011 seen and 2,349 unseen instructions per seed.",
+    "Memoir (GR-DUET) gives the published three-run summary from Table II of Memoir v2. Bold marks the best unrounded mean among our three-seed, batch-4 evaluations in each column.",
+    "Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.",
+    "All seven earlier configurations use batch 4 on both splits. The second U08 row gives its full Unseen run at seed 0 using batch 8, the fastest batch in the 198-instruction RTX 4060 Laptop throughput test.",
     "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. All other experiments use P = 10.",
     "The 2 × 512 pair shares pretraining step 1,000, selected by world-model loss on train_dev. The 4 × 768 pair shares the final pretraining checkpoint at step 5,000.",
     "The IR2R post-training checkpoints are step 15,001 for 2 × 512, step 10,103 for 4 × 768 and step 5,079 for Hybrid. The 4 × 768 model used all training tours. The other two used train_fit.",
     "All four pretrain-only rows use the author’s IR2R policy and encoders with five imagination steps. Hybrid uses pretraining step 5,000. Loop uses step 3,000, selected by val_unseen SR across five checkpoints.",
-    "Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Loop applies the shared attention layer twice (R = 2)."
+    "Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Loop applies the shared attention layer twice (R = 2).",
+    "U08 combines the Loop policy at step 6,004 and its E8 STOP adapter with the author’s TSSM policy at step 9,501. Both U08 rows use the same weights and five imagination steps."
   ],
   "rows": [
     {
@@ -154,17 +156,17 @@
         {
           "value": 74.17392460279092,
           "std": 0.11523370481777208,
-          "bold": true
+          "bold": false
         },
         {
           "value": 73.1948565776459,
           "std": 0.1978239366963379,
-          "bold": true
+          "bold": false
         },
         {
           "value": 67.22739339848893,
           "std": 0.1475051253408021,
-          "bold": true
+          "bold": false
         },
         {
           "value": 61.967557351525514,
@@ -443,7 +445,7 @@
         {
           "value": 62.00859583534889,
           "std": 0.04319737098470939,
-          "bold": true
+          "bold": false
         }
       ],
       "unseen": [
@@ -549,6 +551,93 @@
           "bold": true
         }
       ]
+    },
+    {
+      "method": "Memoir U08 (Loop + TSSM)\nSeen batch 4 / Unseen batch 2 (n = 3)",
+      "group_before": true,
+      "seen": [
+        {
+          "value": 11.632950758298357,
+          "std": 0.04670112489749791,
+          "bold": false
+        },
+        {
+          "value": 2.974822874200323,
+          "std": 0.02420696155274485,
+          "bold": false
+        },
+        {
+          "value": 74.84796106271513,
+          "std": 0.1968476389460468,
+          "bold": true
+        },
+        {
+          "value": 73.68941641938675,
+          "std": 0.1978239366963379,
+          "bold": true
+        },
+        {
+          "value": 68.4646642207696,
+          "std": 0.17508036414227277,
+          "bold": true
+        },
+        {
+          "value": 62.77490233474226,
+          "std": 0.1940849436586874,
+          "bold": true
+        }
+      ],
+      "unseen": [
+        {
+          "value": 10.352383265536446,
+          "std": 0.027805030821016267,
+          "bold": false
+        },
+        {
+          "value": 2.504146324939218,
+          "std": 0.01502755045672399,
+          "bold": false
+        },
+        {
+          "value": 79.59250981682084,
+          "std": 0.14539266571652765,
+          "bold": false
+        },
+        {
+          "value": 78.28863346104725,
+          "std": 0.3324925362242127,
+          "bold": false
+        },
+        {
+          "value": 73.9190159142308,
+          "std": 0.2648150443546097,
+          "bold": false
+        },
+        {
+          "value": 66.20162308010818,
+          "std": 0.40970832491192316,
+          "bold": false
+        }
+      ]
+    },
+    {
+      "method": "  U08, Unseen batch 8 (seed 0, n = 1)",
+      "seen": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "unseen": [
+        10.385786174268874,
+        2.5652390829028757,
+        79.15886383213986,
+        77.90549169859514,
+        73.48478101544325,
+        65.7962395748112
+      ]
     }
   ],
   "sources": {
@@ -560,7 +649,9 @@
       "Memoir + Mamba-2 (4 × 768)\n(pretrain-only WM, author policy, P = 10)": "results/memoir/20261129-author-policy-pretrain-4x768/report.json",
       "Memoir + Hybrid\n(3 Mamba-2 + 1 Attention, 768)": "outputs/memoir-4060-hybrid-5079-20261123/step5079/results-seed0/summary.json",
       "Memoir + Hybrid\n(pretrain-only WM, author policy)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
-      "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)": "results/memoir/20261129-loop-best3000-validation/README.md"
+      "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)": "results/memoir/20261129-loop-best3000-validation/README.md",
+      "Memoir U08 (Loop + TSSM)\nSeen batch 4 / Unseen batch 2 (n = 3)": "u08-metrics.json",
+      "  U08, Unseen batch 8 (seed 0, n = 1)": "u08-metrics.json"
     }
   },
   "addition_provenance": {
@@ -622,5 +713,14 @@
       "retrieval_cap": 10,
       "seed": 0
     }
+  },
+  "u08_addition_provenance": {
+    "metric_detail": "u08-metrics.json",
+    "per_seed": "per-seed.tsv",
+    "source_overview": "../20261205-u08-evaluation/README.md",
+    "seen_b4_summary": "../20261205-u08-b4-val-seen/summary.json",
+    "unseen_b2_summary": "../20261204-u08-batch-seed/summary.json",
+    "unseen_batch_comparison": "../20261205-u08-batch-quality/summary.json",
+    "throughput": "../20261205-u08-4060-throughput/summary.json"
   }
 }

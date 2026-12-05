@@ -27,5 +27,10 @@
   "jobs/preloop/seed-1/val_seen/metrics.json": "24db1d090f2a163224247118b4ed996afb4014277d6fa24e9b05f2241f5e0a6c",
   "jobs/preloop/seed-2/val_seen/metrics.json": "b53c07de04af16bc21e389060eace38cd34627361379bbfc606776cb113e4f33",
   "jobs/preloop/seed-1/val_unseen/metrics.json": "67073f7af1226a9725d9e43db1ac173a3531cd7364e4d375b320848b188423b2",
-  "jobs/preloop/seed-2/val_unseen/metrics.json": "6a4b2b1b7093e6ebb6cb84617cfb727e0b1c7741aa27f3efaf7945eee8c3b8d0"
+  "jobs/preloop/seed-2/val_unseen/metrics.json": "6a4b2b1b7093e6ebb6cb84617cfb727e0b1c7741aa27f3efaf7945eee8c3b8d0",
+  "u08-metrics.json": "45737bddcb5c66c0812a03642ec46979d22b5802d40cd999449e65ea59fd32c4",
+  "../20261205-u08-b4-val-seen/summary.json": "d8c00660f6b1763c61388db685622678f8b614481a7b6aa9188e55123072b5be",
+  "../20261204-u08-batch-seed/summary.json": "810d07306a36417f0ef5a1c744b164894c1ff6bebb00d72728b84255567dd11c",
+  "../20261205-u08-batch-quality/summary.json": "a3b9255ae53d3f8736f8cbb82c4ef2c5ae602d74ed59d9d16e49a30dd9302805",
+  "../20261205-u08-batch-quality/protocol.json": "45bf743d90da4db1def3c745346cd0a973ada03b3886364fb93094ed80fcf72e"
 }
