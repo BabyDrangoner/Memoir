@@ -19,6 +19,8 @@ function cached(cache, key, load) {
   return cache.get(key);
 }
 
+class InvalidConnectivityError extends Error {}
+
 export class LocalArchive {
   static async discover() {
     const index = await optionalJson('/archive/index.json');
@@ -58,14 +60,28 @@ export class LocalArchive {
     });
   }
 
+  async graphLocator(scan, { ignoreInvalid = false } = {}) {
+    try {
+      return await cached(this.graphs, scan, async () => {
+        const rows = await optionalJson('/archive/graphs/' + encodeURIComponent(scan) + '.json');
+        if (rows === null) return null;
+        try {
+          return buildConnectivity(rows, scan);
+        } catch (error) {
+          throw new InvalidConnectivityError(error.message);
+        }
+      });
+    } catch (error) {
+      if (ignoreInvalid && (error instanceof InvalidConnectivityError || error instanceof SyntaxError)) return null;
+      throw error;
+    }
+  }
+
   async locate(episode, { cameras = false } = {}) {
     const scan = episode.scan;
     const file = encodeURIComponent(scan) + '.json';
     const [locate, candidates] = await Promise.all([
-      cached(this.graphs, scan, async () => {
-        const rows = await optionalJson('/archive/graphs/' + file);
-        return rows && buildConnectivity(rows, scan);
-      }),
+      this.graphLocator(scan),
       cameras ? cached(this.candidates, scan, () => optionalJson('/archive/candidates/' + file)) : null,
     ]);
     const located = locate ? locate(episode) : episode;

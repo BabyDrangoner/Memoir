@@ -1,3 +1,4 @@
+import { failedCases } from './failure-filter.mjs';
 import { LocalArchive } from './archive.mjs';
 import { PlanPanel, registeredPlan } from './plan-panel.mjs';
 import { Playback } from './playback.mjs';
@@ -20,6 +21,10 @@ if (photoMode) {
 let sourceVersion = 0;
 let library, split, selected, lastFrame, imported, archive;
 let selectionVersion = 0;
+let listVersion = 0;
+let failuresOnly = options.get('filter') === 'failed';
+let failureSummary = null;
+const failureLists = new WeakMap();
 
 function collection(name, episodes) {
   return { name, episodes, bySplit: Object.fromEntries(splits.map(key =>
@@ -35,21 +40,89 @@ function activate(data, preferred = split, start) {
   library = data;
   split = data.bySplit[preferred]?.length ? preferred : splits.find(key => data.bySplit[key]?.length);
   $('source').textContent = data.name;
-  $('episodes').disabled = false;
   splitButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(split === button.dataset.split));
     button.disabled = data.splits ? !data.splits.includes(button.dataset.split) : !data.bySplit[button.dataset.split].length;
   });
-  $('episodes').replaceChildren(...data.bySplit[split].map((ep, index) => {
+  return updateEpisodeList(start);
+}
+
+function showNotice(message, { retry = false, clear = false } = {}) {
+  $('workspace').hidden = true;
+  $('case-notice').hidden = false;
+  $('case-message').textContent = message;
+  $('retry-filter').hidden = !retry;
+  $('clear-filter').hidden = !clear;
+  $('episodes').disabled = true;
+  $('episodes').replaceChildren(new Option(message, ''));
+}
+
+async function updateEpisodeList(start) {
+  const version = ++listVersion;
+  const episodes = library.bySplit[split];
+  const previous = selected;
+  const oldFrame = player.index;
+  player.stopClock();
+  selectionVersion++;
+  $('failure-toggle').setAttribute('aria-pressed', String(failuresOnly));
+  failureSummary = null;
+  let indices;
+  if (failuresOnly) {
+    showNotice('正在筛选失败轨迹…');
+    $('status').textContent = sourceStatus();
+    try {
+      let pending = failureLists.get(episodes);
+      if (!pending) {
+        pending = failedCases(episodes, library === archive ? archive : undefined)
+          .catch(error => { failureLists.delete(episodes); throw error; });
+        failureLists.set(episodes, pending);
+      }
+      const summary = await pending;
+      if (version !== listVersion) return;
+      failureSummary = summary;
+      indices = summary.indices;
+    } catch (error) {
+      if (version !== listVersion) return;
+      showNotice('无法完成筛选 · ' + error.message, { retry: true, clear: true });
+      return;
+    }
+    if (indices.length === 0) {
+      showNotice(failureSummary.unknown ? '没有可确认的失败轨迹' : '这个验证集没有失败轨迹', { clear: true });
+      $('status').textContent = sourceStatus();
+      return;
+    }
+  } else {
+    indices = episodes.map((_, index) => index);
+  }
+
+  $('episodes').replaceChildren(...indices.map(index => {
+    const ep = episodes[index];
     const label = ep.title || [ep.id, ep.tour && ('T' + ep.tour + ' · R' + ep.round), ep.robot && ('#' + ep.robot)].filter(Boolean).join(' · ');
     return new Option(label, index);
   }));
-  const list = data.bySplit[split];
-  const index = start?.id ? list.findIndex(ep => ep.id === start.id) : 0;
-  selectEpisode(Math.max(0, index));
-  if (index === -1) $('status').textContent = '此验证集没有轨迹 ' + start.id;
-  else if (Number.isInteger(start?.frame) && start.frame > 1) player.seek(start.frame - 1);
+  $('episodes').disabled = false;
+  $('case-notice').hidden = true;
+  $('workspace').hidden = false;
+  const requested = start?.id ? indices.find(i => episodes[i].id === start.id) : undefined;
+  const previousIndex = episodes.indexOf(previous);
+  const index = requested ?? (indices.includes(previousIndex) ? previousIndex : indices[0]);
+  selectEpisode(index);
+  if ((!start?.id || requested !== undefined) && Number.isInteger(start?.frame) && start.frame > 1) player.seek(start.frame - 1);
+  else if (!start?.id && previousIndex === index && oldFrame > 0) player.seek(oldFrame);
+  else if (start?.id && requested === undefined && !failuresOnly) $('status').textContent = '此验证集没有轨迹 ' + start.id;
 }
+
+function setFailureFilter(enabled) {
+  failuresOnly = enabled;
+  const url = new URL(location.href);
+  if (enabled) url.searchParams.set('filter', 'failed');
+  else url.searchParams.delete('filter');
+  history.replaceState(null, '', url);
+  return updateEpisodeList();
+}
+$('failure-toggle').onclick = () => setFailureFilter(!failuresOnly);
+$('clear-filter').onclick = () => setFailureFilter(false);
+$('retry-filter').onclick = () => updateEpisodeList();
 
 function frameRow(step, index) {
   const li = document.createElement('li');
@@ -73,7 +146,11 @@ function frameRow(step, index) {
 }
 
 function sourceStatus() {
-  return [library.name, split, library.bySplit[split].length + ' 条轨迹'].join('  ·  ');
+  const total = library.bySplit[split].length;
+  const parts = [library.name, split];
+  parts.push(failureSummary ? '失败 ' + failureSummary.indices.length + ' / ' + total + ' 条' : total + ' 条轨迹');
+  if (failureSummary?.unknown) parts.push(failureSummary.unknown + ' 条无法判定');
+  return parts.join('  ·  ');
 }
 
 async function selectEpisode(index) {
@@ -134,7 +211,7 @@ $('episodes').onchange = e => selectEpisode(Number(e.target.value));
 for (const button of splitButtons) button.onclick = async () => {
   if (button.dataset.split === split) {
     sourceVersion++;
-    $('episodes').disabled = false;
+    $('episodes').disabled = $('workspace').hidden;
     $('status').textContent = sourceStatus();
     return;
   }
@@ -160,7 +237,7 @@ $('fit').onclick = () => plan.map.fit();
 $('enlarge').onclick = () => plan.map.zoom(1.25);
 $('shrink').onclick = () => plan.map.zoom(1 / 1.25);
 document.addEventListener('keydown', e => {
-  if ($('import-dialog').open || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,select,textarea,[contenteditable]')) return;
+  if ($('workspace').hidden || $('import-dialog').open || e.altKey || e.metaKey || e.ctrlKey || e.target.closest('input,select,textarea,[contenteditable]')) return;
   if (e.key === 'ArrowLeft') player.seek(player.index - 1);
   else if (e.key === 'ArrowRight') player.seek(player.index + 1);
   else if (e.code === 'Space' && !e.target.closest('button')) player.toggle();
@@ -187,7 +264,7 @@ async function openArchive(preferred, start) {
   $('status').textContent = '正在读取 ' + key + '…';
   $('episodes').disabled = true;
   try { await archive.loadSplit(key); }
-  finally { if (request === sourceVersion) $('episodes').disabled = false; }
+  finally { if (request === sourceVersion) $('episodes').disabled = $('workspace').hidden; }
   if (request !== sourceVersion) return false;
   activate(archive, key, start);
   return true;
@@ -195,7 +272,7 @@ async function openArchive(preferred, start) {
 
 $('import-dialog').addEventListener('close', () => {
   sourceVersion++;
-  $('episodes').disabled = false;
+  $('episodes').disabled = $('workspace').hidden;
   $('status').textContent = sourceStatus();
 });
 $('open-import').onclick = async () => {

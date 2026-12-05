@@ -11,6 +11,7 @@ const paths = {
   text: 'M4 5h16v11H9l-5 4zm4 4h8m-8 3h5',
   list: 'M8 5h12M8 12h12M8 19h12M3 5h.1M3 12h.1M3 19h.1',
   image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15 8h.1',
+  filter: 'M3 5h18l-7 8v5l-4 2v-7z',
   flag: 'M5 21V4m0 1c5-4 8 4 15 0v9c-7 4-10-4-15 0',
   plan: 'M3 4h18v16H3zM10 4v7H3m7 3v6m0-10h11m-5 0v5',
   folder: 'M3 7V5h6l2 2h10v12H3z',

@@ -46,6 +46,9 @@
             <button data-split="val_seen">val_seen</button>
             <button data-split="val_unseen">val_unseen</button>
           </div>
+          <button id="failure-toggle" type="button" aria-pressed="false" aria-controls="episodes" title="仅显示最终停点距目标至少 3 米的轨迹">
+            <i data-icon="filter"></i>仅失败
+          </button>
           <label class="episode-select">
             <i data-icon="route"></i>
             <select id="episodes" aria-label="选择轨迹"></select>
@@ -53,7 +56,12 @@
           </label>
         </div>
       </div>
-      <div class="workspace">
+      <div id="case-notice" hidden>
+        <span id="case-message" role="status"></span>
+        <button id="retry-filter" type="button" hidden>重试</button>
+        <button id="clear-filter" type="button" hidden>显示全部轨迹</button>
+      </div>
+      <div class="workspace" id="workspace">
         <section class="player" aria-label="轨迹回放">
           <header class="plan-header">
             <div class="plan-heading">

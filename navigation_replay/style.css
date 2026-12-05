@@ -906,3 +906,43 @@ dialog p {
   text-decoration: underline;
 }
 #floor-note button + button { margin-left: 8px; }
+
+
+#failure-toggle {
+  height: 37px;
+  padding: 0 11px;
+  white-space: nowrap;
+  background: #fdfdf8;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+}
+#failure-toggle:hover { border-color: #90a38f; }
+#failure-toggle[aria-pressed="true"] {
+  color: #fffdf4;
+  background: var(--green);
+  border-color: var(--green);
+}
+#failure-toggle i svg { width: 14px; height: 14px; }
+#case-notice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  min-height: 160px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+  font-size: 14px;
+}
+#case-notice button {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+@media (max-width: 700px) {
+  .selectors { flex-wrap: wrap; }
+  .episode-select { min-width: 136px; }
+}
