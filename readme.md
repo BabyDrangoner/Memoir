@@ -262,6 +262,8 @@ python train_gsa.py \
 
 U08 uses three evaluation seeds with batch 4 on val_seen and batch 2 on val_unseen. The final row reports val_unseen at batch 8 for seed 0. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [RTX 4060 evaluation report](results/20261205-u08-evaluation/README.md) · [U08 code](experiments/u08/README.md)
 
+The [single-H14 navigation code](experiments/h14-memory/README.md) adds a cross-instruction panorama cache to frozen ScaleVLN-H14. The memory-only configuration achieved 80.97% SR and 77.23% SPL on IR2R val_unseen (2,349 instructions, batch 8, seed 0). [Configuration and evaluated source hashes](experiments/h14-memory/release.json)
+
 ### GSA-R2R: User Instructions
 
 | Method | Child SR↑ | Child SPL↑ | Keith SR↑ | Keith SPL↑ | Moira SR↑ | Moira SPL↑ | Rachel SR↑ | Rachel SPL↑ | Sheldon SR↑ | Sheldon SPL↑ |
