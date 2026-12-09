@@ -1,0 +1,319 @@
+{
+  "batch": 4,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "model": {
+    "model": "ScaleVLN DUET CLIP ViT-h14",
+    "feature_dim": 1024,
+    "model_epoch": 42501,
+    "upstream_revision": "3bdff0da2216066cade2e7923c4ad0b5c36d6592",
+    "release_revision": "8ef638db28d49184e23ad3edf8aa5281fd8db7e3",
+    "weight_sha256": {
+      "h14": "3383cceae07fd556d0ca33d8a29da4d983e74df0ba4b8e3b0c28492dae5364b9",
+      "value_head": null
+    }
+  },
+  "mean_and_sample_sd": {
+    "val_seen": {
+      "TL": {
+        "mean": 12.433970935557891,
+        "sample_sd": 0.0
+      },
+      "NE": {
+        "mean": 2.133793229357024,
+        "sample_sd": 0.0
+      },
+      "nDTW": {
+        "mean": 80.69333393989582,
+        "sample_sd": 0.0
+      },
+      "SR": {
+        "mean": 81.20672601384767,
+        "sample_sd": 0.0
+      },
+      "SPL": {
+        "mean": 75.88002705684993,
+        "sample_sd": 0.0
+      },
+      "t-nDTW": {
+        "mean": 61.218378801244896,
+        "sample_sd": 0.0
+      }
+    },
+    "val_unseen": {
+      "TL": {
+        "mean": 10.217099022139305,
+        "sample_sd": 0.0
+      },
+      "NE": {
+        "mean": 2.0902787291922427,
+        "sample_sd": 0.0
+      },
+      "nDTW": {
+        "mean": 82.93968752347834,
+        "sample_sd": 0.0
+      },
+      "SR": {
+        "mean": 80.970625798212,
+        "sample_sd": 0.0
+      },
+      "SPL": {
+        "mean": 77.23352426126779,
+        "sample_sd": 0.0
+      },
+      "t-nDTW": {
+        "mean": 36.436263042250076,
+        "sample_sd": 0.0
+      }
+    }
+  },
+  "seed_consistency": {
+    "val_seen": {
+      "distinct_execution_orders": 3,
+      "distinct_sorted_predictions": 1
+    },
+    "val_unseen": {
+      "distinct_execution_orders": 3,
+      "distinct_sorted_predictions": 1
+    }
+  },
+  "runs": [
+    {
+      "access_id": "H14MEM-T2-20261207-VS-B4-S0",
+      "instructions": 1011,
+      "successes": 821,
+      "split": "val_seen",
+      "seed": 0,
+      "batch": 4,
+      "houses": 53,
+      "tours": 159,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 81.20672601384767,
+        "oracle_sr": 86.94362017804154,
+        "spl": 75.88002705684993,
+        "nDTW": 80.69333393989582,
+        "SDTW": 74.00762219848484,
+        "CLS": 79.72634843737568,
+        "action_steps": 4.439169139465875,
+        "steps": 6.143422354104847,
+        "lengths": 12.433970935557891,
+        "nav_error": 2.133793229357024,
+        "oracle_error": 1.1816654138480114,
+        "t_ndtw": 61.218378801244896
+      },
+      "elapsed_seconds": 226.20998081285506,
+      "execution_order_sha256": "7f79eb06dd143eae7a6b1cc41c38990d5eec240278a27bda3a3a735eb44ff6b1",
+      "cross_instruction_queries": 1766,
+      "sha256": {
+        "identity.json": "ca3cb4d9d572937e6a8f69b713b5cb588a00900cc26d9741488a69b75ff3dbd9",
+        "complete.json": "0bdb9aa72c38981523ce66183b7fc47843bff7ea6dcf36d914203f2f0939decd",
+        "episodes.jsonl": "d4b040af089d0f57b18e23a9cb51e556eb3b1818e6bc5a7baf0e6449e7347b53",
+        "predictions.json": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+        "metrics.json": "ff9e930ed97aa2f74f0d4ebda7894f37a8b6ec32c53e8437a6594b8d9b04083d",
+        "physical-timeline.jsonl.gz": "fc4aa36a91e3eb0754df7cee7001d77b51b631281967359ba983694981b3a0b0",
+        "tour-metrics.json": "195dcbc2adbd2a4fc493234b81bbad043a65e4ef2650c4e22cee5e132cc2e2b0",
+        "timeline-audit.json": "2dd0f06d4a9b21f7de998ee04a264aebfc8fb8bba1d822a9dc72cd32b9929d44"
+      }
+    },
+    {
+      "access_id": "H14MEM-T2-20261207-VS-B4-S1",
+      "instructions": 1011,
+      "successes": 821,
+      "split": "val_seen",
+      "seed": 1,
+      "batch": 4,
+      "houses": 53,
+      "tours": 159,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 81.20672601384767,
+        "oracle_sr": 86.94362017804154,
+        "spl": 75.88002705684993,
+        "nDTW": 80.69333393989582,
+        "SDTW": 74.00762219848484,
+        "CLS": 79.72634843737568,
+        "action_steps": 4.439169139465875,
+        "steps": 6.143422354104847,
+        "lengths": 12.433970935557891,
+        "nav_error": 2.133793229357024,
+        "oracle_error": 1.1816654138480114,
+        "t_ndtw": 61.218378801244896
+      },
+      "elapsed_seconds": 246.4064053168986,
+      "execution_order_sha256": "878a86d5935b43255df5952b6ceac8bfa81015a0e281a519d86e0643a71f4f0f",
+      "cross_instruction_queries": 1766,
+      "sha256": {
+        "identity.json": "8251a0afd75b6487975a398db03b24313856972c44991b3b29c6c6879c5f0888",
+        "complete.json": "7ccf560f11411ee6d2aa446a5859469f5eba38581570def621a0e6ee20373b50",
+        "episodes.jsonl": "d4b040af089d0f57b18e23a9cb51e556eb3b1818e6bc5a7baf0e6449e7347b53",
+        "predictions.json": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+        "metrics.json": "ff9e930ed97aa2f74f0d4ebda7894f37a8b6ec32c53e8437a6594b8d9b04083d",
+        "physical-timeline.jsonl.gz": "a2392aa08fcfc4853943d80fc99a3c5f27b23410d580307e33c4f6731a6f1d30",
+        "tour-metrics.json": "195dcbc2adbd2a4fc493234b81bbad043a65e4ef2650c4e22cee5e132cc2e2b0",
+        "timeline-audit.json": "4b25d4351313aacd1be6b60fef4cb6871a2063a761a645625eee44361c92b679"
+      }
+    },
+    {
+      "access_id": "H14MEM-T2-20261207-VS-B4-S2",
+      "instructions": 1011,
+      "successes": 821,
+      "split": "val_seen",
+      "seed": 2,
+      "batch": 4,
+      "houses": 53,
+      "tours": 159,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 81.20672601384767,
+        "oracle_sr": 86.94362017804154,
+        "spl": 75.88002705684993,
+        "nDTW": 80.69333393989582,
+        "SDTW": 74.00762219848484,
+        "CLS": 79.72634843737568,
+        "action_steps": 4.439169139465875,
+        "steps": 6.143422354104847,
+        "lengths": 12.433970935557891,
+        "nav_error": 2.133793229357024,
+        "oracle_error": 1.1816654138480114,
+        "t_ndtw": 61.218378801244896
+      },
+      "elapsed_seconds": 240.48922394402325,
+      "execution_order_sha256": "add04fa47dc10adb5c442e68b094d50b826e2d3f71ccc5adab497a8f966644a9",
+      "cross_instruction_queries": 1766,
+      "sha256": {
+        "identity.json": "edc279b77d46dfe59cf59d5920ec4f27826b5fd71638e7628d7db3314ebe7e47",
+        "complete.json": "4c40027bf076917e2984e7872b0133937129e8c1b20b09720517a3df64e26321",
+        "episodes.jsonl": "d4b040af089d0f57b18e23a9cb51e556eb3b1818e6bc5a7baf0e6449e7347b53",
+        "predictions.json": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+        "metrics.json": "ff9e930ed97aa2f74f0d4ebda7894f37a8b6ec32c53e8437a6594b8d9b04083d",
+        "physical-timeline.jsonl.gz": "455e549c3b002768cc56aaf59766433a5b4b6426fd033d8ef31eb198fd9bfbd0",
+        "tour-metrics.json": "195dcbc2adbd2a4fc493234b81bbad043a65e4ef2650c4e22cee5e132cc2e2b0",
+        "timeline-audit.json": "f05f684ca41c9bf2b74477fc1c84ea90715637e9a25a1c4cd874e3547127ccf8"
+      }
+    },
+    {
+      "access_id": "H14MEM-T2-20261207-VU-B4-S0",
+      "instructions": 2349,
+      "successes": 1902,
+      "split": "val_unseen",
+      "seed": 0,
+      "batch": 4,
+      "houses": 11,
+      "tours": 33,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 80.970625798212,
+        "oracle_sr": 86.54746700723712,
+        "spl": 77.23352426126779,
+        "nDTW": 82.93968752347834,
+        "SDTW": 75.11270344315571,
+        "CLS": 81.79035392347028,
+        "action_steps": 1.6334610472541506,
+        "steps": 5.313324819071945,
+        "lengths": 10.217099022139305,
+        "nav_error": 2.0902787291922427,
+        "oracle_error": 1.2799855890045952,
+        "t_ndtw": 36.436263042250076
+      },
+      "elapsed_seconds": 468.34081796207465,
+      "execution_order_sha256": "80c679c8cd492505d70069d8ca955670a15774a0657c7aff7896e15aa99e6a0f",
+      "cross_instruction_queries": 14051,
+      "sha256": {
+        "identity.json": "cab08e4ec5b59482e4eb0c3f0391708ca689d222a9f1202b890c95ba2f718a46",
+        "complete.json": "d541ddcb2dd48fa60c7802b76330ab49b4f3f118112f677400d86313a7b1a425",
+        "episodes.jsonl": "77bc8ffa48ea1f9efd633feac9e682bc77833443661fca22b760ac104a7ee334",
+        "predictions.json": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+        "metrics.json": "6b17b8dac52b195e9b656a15ec42e7ad4d27aad35db96dd78b20b17ddd5f91c8",
+        "physical-timeline.jsonl.gz": "db0df68c9114c3f1927a8b58bc2fe5f2d6689a67327126f8ed7b260a880fb7e7",
+        "tour-metrics.json": "79f5ab642d82eba198102a4811a8bc8b9bd8ace7e0e9b26d4f6e2bbf8aa511bd",
+        "timeline-audit.json": "7cc561a965d1f759f3ba72240b5885b8c9f5c965aa403128fcf62a648932364e"
+      }
+    },
+    {
+      "access_id": "H14MEM-T2-20261207-VU-B4-S1",
+      "instructions": 2349,
+      "successes": 1902,
+      "split": "val_unseen",
+      "seed": 1,
+      "batch": 4,
+      "houses": 11,
+      "tours": 33,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 80.970625798212,
+        "oracle_sr": 86.54746700723712,
+        "spl": 77.23352426126779,
+        "nDTW": 82.93968752347834,
+        "SDTW": 75.11270344315571,
+        "CLS": 81.79035392347028,
+        "action_steps": 1.6334610472541506,
+        "steps": 5.313324819071945,
+        "lengths": 10.217099022139305,
+        "nav_error": 2.0902787291922427,
+        "oracle_error": 1.2799855890045952,
+        "t_ndtw": 36.436263042250076
+      },
+      "elapsed_seconds": 404.2318412249442,
+      "execution_order_sha256": "ba027b22b5c9f8d6b81537c4ef47fbb407174f67f5a9c3de49ca77c379ec62e7",
+      "cross_instruction_queries": 14051,
+      "sha256": {
+        "identity.json": "3145e8f26c2ef0242f124092d66f879acfe1bd6ba8fbdf0f5b16b1ec3b359ffa",
+        "complete.json": "b1984df9b8e8ef4f57dfe02dce906e95e85c860cc5c5ed2dc62ca3cc48f4560f",
+        "episodes.jsonl": "77bc8ffa48ea1f9efd633feac9e682bc77833443661fca22b760ac104a7ee334",
+        "predictions.json": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+        "metrics.json": "6b17b8dac52b195e9b656a15ec42e7ad4d27aad35db96dd78b20b17ddd5f91c8",
+        "physical-timeline.jsonl.gz": "aa44a77a8c1113dbe74cd1174d25c81cc8003f52ca10eb4df88eab9abf94ddb2",
+        "tour-metrics.json": "79f5ab642d82eba198102a4811a8bc8b9bd8ace7e0e9b26d4f6e2bbf8aa511bd",
+        "timeline-audit.json": "01ee63a06747b04f63f87447cfee73387ffa636b75277541630e334788831bff"
+      }
+    },
+    {
+      "access_id": "H14MEM-T2-20261207-VU-B4-S2",
+      "instructions": 2349,
+      "successes": 1902,
+      "split": "val_unseen",
+      "seed": 2,
+      "batch": 4,
+      "houses": 11,
+      "tours": 33,
+      "checkpoint_sha256": "985ef27b50bd8af2380ef3ee0a00e6e84d64dad80dd75e570e79e370c695caf9",
+      "code_sha256": "dccdf80d626b43949c6307b5207c5238b8f337ce8baf0518e38317dc526ab404",
+      "metrics": {
+        "sr": 80.970625798212,
+        "oracle_sr": 86.54746700723712,
+        "spl": 77.23352426126779,
+        "nDTW": 82.93968752347834,
+        "SDTW": 75.11270344315571,
+        "CLS": 81.79035392347028,
+        "action_steps": 1.6334610472541506,
+        "steps": 5.313324819071945,
+        "lengths": 10.217099022139305,
+        "nav_error": 2.0902787291922427,
+        "oracle_error": 1.2799855890045952,
+        "t_ndtw": 36.436263042250076
+      },
+      "elapsed_seconds": 378.80202496191487,
+      "execution_order_sha256": "5ee66b3b364c13e47527813961bfb0d4f5cbcba74c74e9385f4095b13089740c",
+      "cross_instruction_queries": 14051,
+      "sha256": {
+        "identity.json": "1d82a087e0a8ebadc0a35baad0f456226ca24236eb44e0dd8d911aa6d2454b9f",
+        "complete.json": "627b90ed33ac8c99728bd49b75269c7be6d626c8021983a907aa331692495c55",
+        "episodes.jsonl": "77bc8ffa48ea1f9efd633feac9e682bc77833443661fca22b760ac104a7ee334",
+        "predictions.json": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+        "metrics.json": "6b17b8dac52b195e9b656a15ec42e7ad4d27aad35db96dd78b20b17ddd5f91c8",
+        "physical-timeline.jsonl.gz": "245a1366705d085fbd3da2c68ef6748be12841bf799e2325f12e715e9742dd63",
+        "tour-metrics.json": "79f5ab642d82eba198102a4811a8bc8b9bd8ace7e0e9b26d4f6e2bbf8aa511bd",
+        "timeline-audit.json": "434e8d95832fb018f3b5ccf2063b59cda075454c5664dbb606e9233fd86c1fe4"
+      }
+    }
+  ]
+}

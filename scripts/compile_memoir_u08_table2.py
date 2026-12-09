@@ -250,23 +250,23 @@ def publish(data, template, destination):
         "Unexpected TSV schema",
     )
     model_ids = {b"u08", b"u08_unseen_b8"}
-    historical = b"".join(
-        line for line in lines if line.split(b"\t", 1)[0] not in model_ids
-    )
+    insertion = next((i for i, line in enumerate(lines) if line.split(b"\t", 1)[0] in model_ids), len(lines))
     extra = io.StringIO()
     writer = csv.writer(extra, delimiter="\t", lineterminator="\n")
-    for name, group in data["groups"].items():
-        model_id = "u08_unseen_b8" if name == "unseen_b8" else "u08"
+    for name in ("seen_b4", "unseen_b2"):
+        group = data["groups"][name]
         for row in group["per_seed"]:
             values = [row["metrics"][metric] for metric in METRIC_FIELDS]
-            writer.writerow([model_id, group["split"], row["seed"], *values])
+            writer.writerow(["u08", group["split"], row["seed"], *values])
 
     destination.mkdir(parents=True, exist_ok=True)
     json_text = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)
     (destination / "u08-metrics.json").write_text(json_text + "\n", encoding="utf-8")
-    if not historical.endswith(b"\n"):
-        historical += b"\n"
-    (destination / "per-seed.tsv").write_bytes(historical + extra.getvalue().encode())
+    before = b"".join(lines[:insertion])
+    after = b"".join(line for line in lines[insertion:] if line.split(b"\t", 1)[0] not in model_ids)
+    if not before.endswith(b"\n"):
+        before += b"\n"
+    (destination / "per-seed.tsv").write_bytes(before + extra.getvalue().encode() + after)
 
 
 def main():
@@ -292,7 +292,8 @@ def main():
         reports = reports / "memoir"
     outputs = args.outputs or project / "outputs"
     assets = args.assets or outputs / "memoir-colab-20261119/assets/datasets/R2R"
-    template = args.template or reports / "20261130-table-ii-multiseed/per-seed.tsv"
+    existing = args.output / "per-seed.tsv"
+    template = args.template or (existing if existing.is_file() else reports / "20261130-table-ii-multiseed/per-seed.tsv")
     publish(collect(project, reports, outputs, assets), template, args.output)
 
 

@@ -2,19 +2,20 @@
   "caption": "IR2R navigation performance with persistent memory and retrieval",
   "decimals": 2,
   "notes": [
-    "Memoir (GR-DUET) gives the published three-run summary from Table II of Memoir v2. Bold marks the best unrounded mean among our three-seed, batch-4 evaluations in each column.",
+    "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column across our three-seed evaluations.",
     "Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.",
-    "All seven earlier configurations use batch 4 on both splits. The second U08 row gives its full Unseen run at seed 0 using batch 8, the fastest batch in the 198-instruction RTX 4060 Laptop throughput test.",
-    "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. All other experiments use P = 10.",
+    "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. Other Memoir variants in this table use P = 10.",
     "The 2 × 512 pair shares pretraining step 1,000, selected by world-model loss on train_dev. The 4 × 768 pair shares the final pretraining checkpoint at step 5,000.",
     "The IR2R post-training checkpoints are step 15,001 for 2 × 512, step 10,103 for 4 × 768 and step 5,079 for Hybrid. The 4 × 768 model used all training tours. The other two used train_fit.",
-    "All four pretrain-only rows use the author’s IR2R policy and encoders with five imagination steps. Hybrid uses pretraining step 5,000. Loop uses step 3,000, selected by val_unseen SR across five checkpoints.",
+    "The four models labeled “World model pretraining only” use the author’s IR2R policy and encoders with five imagination steps. Hybrid uses pretraining step 5,000. Loop uses step 3,000, selected by val_unseen SR across five checkpoints.",
     "Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Loop applies the shared attention layer twice (R = 2).",
-    "U08 combines the Loop policy at step 6,004 and its E8 STOP adapter with the author’s TSSM policy at step 9,501. Both U08 rows use the same weights and five imagination steps."
+    "U08 combines the Loop policy at step 6,004 and its E8 STOP adapter with the author’s TSSM policy at step 9,501, using five imagination steps.",
+    "H14 uses the frozen ScaleVLN-H14 policy with panorama memory retained across instructions within each tour.",
+    "Official t-nDTW uses the first viewpoint of each recorded movement segment. A segment may contain multiple physical edges."
   ],
   "rows": [
     {
-      "method": "Memoir (GR-DUET)",
+      "method": "SOTA",
       "seen": [
         {
           "value": "11.8",
@@ -139,7 +140,7 @@
       "group_before": true
     },
     {
-      "method": "Memoir + Mamba-2 (2 × 512)\n(pretrain-only WM, author policy, P = 10)",
+      "method": "Memoir + Mamba-2 (2 × 512)\n(World model pretraining only)",
       "highlight": false,
       "group_before": false,
       "seen": [
@@ -277,7 +278,7 @@
       "group_before": false
     },
     {
-      "method": "Memoir + Mamba-2 (4 × 768)\n(pretrain-only WM, author policy, P = 10)",
+      "method": "Memoir + Mamba-2 (4 × 768)\n(World model pretraining only)",
       "highlight": false,
       "group_before": false,
       "seen": [
@@ -316,7 +317,7 @@
         {
           "value": 10.256112698959718,
           "std": 0.05014475916088865,
-          "bold": true
+          "bold": false
         },
         {
           "value": 2.5767287145006104,
@@ -415,7 +416,7 @@
       "group_before": false
     },
     {
-      "method": "Memoir + Hybrid\n(pretrain-only WM, author policy)",
+      "method": "Memoir + Hybrid\n(World model pretraining only)",
       "seen": [
         {
           "value": 12.173669946942844,
@@ -425,7 +426,7 @@
         {
           "value": 2.938928357695559,
           "std": 0.01642296283876254,
-          "bold": true
+          "bold": false
         },
         {
           "value": 74.0696919818418,
@@ -484,7 +485,7 @@
       "group_before": false
     },
     {
-      "method": "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)",
+      "method": "Memoir + Loop (R = 2)\n(World model pretraining only)",
       "highlight": false,
       "group_before": false,
       "seen": [
@@ -528,33 +529,33 @@
         {
           "value": 2.5570061417201657,
           "std": 0.022306424333781338,
-          "bold": true
+          "bold": false
         },
         {
           "value": 78.75601591856298,
           "std": 0.06669716690702963,
-          "bold": true
+          "bold": false
         },
         {
           "value": 77.3236838370938,
           "std": 0.3620647317205404,
-          "bold": true
+          "bold": false
         },
         {
           "value": 72.92307824511226,
           "std": 0.2548744389221653,
-          "bold": true
+          "bold": false
         },
         {
           "value": 65.96184562952597,
           "std": 0.24031594538912374,
-          "bold": true
+          "bold": false
         }
       ]
     },
     {
-      "method": "Memoir U08 (Loop + TSSM)\nSeen batch 4 / Unseen batch 2 (n = 3)",
-      "group_before": true,
+      "method": "Memoir U08 (Loop + TSSM)",
+      "group_before": false,
       "seen": [
         {
           "value": 11.632950758298357,
@@ -569,17 +570,17 @@
         {
           "value": 74.84796106271513,
           "std": 0.1968476389460468,
-          "bold": true
+          "bold": false
         },
         {
           "value": 73.68941641938675,
           "std": 0.1978239366963379,
-          "bold": true
+          "bold": false
         },
         {
           "value": 68.4646642207696,
           "std": 0.17508036414227277,
-          "bold": true
+          "bold": false
         },
         {
           "value": 62.77490233474226,
@@ -616,27 +617,76 @@
         {
           "value": 66.20162308010818,
           "std": 0.40970832491192316,
-          "bold": false
+          "bold": true
         }
       ]
     },
     {
-      "method": "  U08, Unseen batch 8 (seed 0, n = 1)",
+      "method": "ScaleVLN-H14\n+ cross-instruction memory",
+      "group_before": false,
       "seen": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
+        {
+          "value": 12.433970935557891,
+          "std": 0.0,
+          "bold": false
+        },
+        {
+          "value": 2.133793229357024,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 80.69333393989582,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 81.20672601384767,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 75.88002705684993,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 61.218378801244896,
+          "std": 0.0,
+          "bold": false
+        }
       ],
       "unseen": [
-        10.385786174268874,
-        2.5652390829028757,
-        79.15886383213986,
-        77.90549169859514,
-        73.48478101544325,
-        65.7962395748112
+        {
+          "value": 10.217099022139305,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 2.0902787291922427,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 82.93968752347834,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 80.970625798212,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 77.23352426126779,
+          "std": 0.0,
+          "bold": true
+        },
+        {
+          "value": 36.436263042250076,
+          "std": 0.0,
+          "bold": false
+        }
       ]
     }
   ],
@@ -644,14 +694,14 @@
     "paper": "https://arxiv.org/html/2510.08553v2#S5.T2",
     "experiments": {
       "Memoir + Mamba-2 (2 × 512)\n(IR2R post-training, P = 20)": "results/memoir/20261118-drama-colab-validation/summary.json",
-      "Memoir + Mamba-2 (2 × 512)\n(pretrain-only WM, author policy, P = 10)": "results/memoir/20261129-author-policy-pretrain-2x512/report.json",
+      "Memoir + Mamba-2 (2 × 512)\n(World model pretraining only)": "results/memoir/20261129-author-policy-pretrain-2x512/report.json",
       "Memoir + Mamba-2 (4 × 768)\n(IR2R post-training, P = 10)": "outputs/memoir-4060-final-ir2r-10103/results-seed0/summary.json",
-      "Memoir + Mamba-2 (4 × 768)\n(pretrain-only WM, author policy, P = 10)": "results/memoir/20261129-author-policy-pretrain-4x768/report.json",
+      "Memoir + Mamba-2 (4 × 768)\n(World model pretraining only)": "results/memoir/20261129-author-policy-pretrain-4x768/report.json",
       "Memoir + Hybrid\n(3 Mamba-2 + 1 Attention, 768)": "outputs/memoir-4060-hybrid-5079-20261123/step5079/results-seed0/summary.json",
-      "Memoir + Hybrid\n(pretrain-only WM, author policy)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
-      "Memoir + Loop (R = 2)\n(pretrain-only WM, author policy)": "results/memoir/20261129-loop-best3000-validation/README.md",
-      "Memoir U08 (Loop + TSSM)\nSeen batch 4 / Unseen batch 2 (n = 3)": "u08-metrics.json",
-      "  U08, Unseen batch 8 (seed 0, n = 1)": "u08-metrics.json"
+      "Memoir + Hybrid\n(World model pretraining only)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
+      "Memoir + Loop (R = 2)\n(World model pretraining only)": "results/memoir/20261129-loop-best3000-validation/README.md",
+      "ScaleVLN-H14\n+ cross-instruction memory": "../20261207-h14-memory-table2/metrics.json",
+      "Memoir U08 (Loop + TSSM)": "u08-metrics.json"
     }
   },
   "addition_provenance": {
@@ -719,8 +769,11 @@
     "per_seed": "per-seed.tsv",
     "source_overview": "../20261205-u08-evaluation/README.md",
     "seen_b4_summary": "../20261205-u08-b4-val-seen/summary.json",
-    "unseen_b2_summary": "../20261204-u08-batch-seed/summary.json",
-    "unseen_batch_comparison": "../20261205-u08-batch-quality/summary.json",
-    "throughput": "../20261205-u08-4060-throughput/summary.json"
+    "unseen_b2_summary": "../20261204-u08-batch-seed/summary.json"
+  },
+  "h14_memory_provenance": {
+    "source_table_revision": "df0d8facb4d650f24e65e34b66683643ef7a6bf8",
+    "source_table": "results/20261130-table-ii-multiseed/table-ii.json",
+    "metrics_sha256": "5cc25a16c4feb24c72f075f9849276347c6fd1bd194a04f97c47cee651cbb1bd"
   }
 }

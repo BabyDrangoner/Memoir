@@ -2,13 +2,13 @@
 
 ## 世界模型导航结果对比（Table II）
 
-![IR2R Table II：U08 与历史模型的六项导航指标，按 val_seen 和 val_unseen 分列](20261130-table-ii-multiseed/table-ii.png)
+![IR2R Table II 汇总 H14 加跨指令记忆、U08 及历史模型在两个验证集上的六项指标](20261130-table-ii-multiseed/table-ii.png)
 
-U08 在 val_seen 沿用历史模型的 **batch 4**，三个推理 seed 的 SR 为 **73.69 ± 0.20%**，SPL 为 **68.46 ± 0.18%**。val_unseen 的 **batch 2** 三种子结果为 **78.29 ± 0.33% SR、73.92 ± 0.26% SPL**。表中单列 **batch 8 的 seed 0**，方便查阅 4060 上最快设置的成绩。每个 seed 覆盖 val_seen 的 1,011 条指令或 val_unseen 的 2,349 条指令。[模型与完整评测报告](20261205-u08-evaluation/README.md) · [U08 代码和冻结配置](../experiments/u08/README.md)
+单 H14 加跨指令记忆在 val_seen 上每个 seed 均成功 821/1,011 条，平均 **SR 81.21%，SPL 75.88%**。在 val_unseen 上每个 seed 均成功 1,902/2,349 条，平均 **SR 80.97%，SPL 77.23%**。[逐 seed 指标](20261130-table-ii-multiseed/per-seed.tsv)
 
-在 RTX 4060 Laptop 上，batch 8 在 198 条指令的六档测速中吞吐最高。它在全量 val_unseen 上耗时 **45.69 分钟**，比同机 batch 2 快 **1.74 倍**。固定 seed 0 后，batch 8 成功 1,830 条，batch 2 成功 1,843 条，SR 和 SPL 分别相差 −0.55 和 −0.49 个百分点。[测速明细](20261205-u08-4060-throughput/README.md) · [同 seed 逐指令对照](20261205-u08-batch-quality/README.md)
+U08 的 val_seen 平均 SR 为 73.69%，SPL 为 68.46%。val_unseen 平均 SR 为 78.29%，SPL 为 73.92%。[U08 评测报告](20261205-u08-evaluation/README.md) · [U08 代码和冻结配置](../experiments/u08/README.md)
 
-历史七个模型均使用 batch 4，表中给出 seed 0、1、2 的均值和样本标准差。作者 Memoir 行沿用论文的三次运行汇总。各列粗体仅比较该划分上 batch 4、三个 seed 的实验均值。
+本项目各行给出 seed 0、1、2 的均值与样本标准差。作者 Memoir 行沿用论文报告的三次运行汇总。
 
 两行 2×512 Mamba-2 共用第 1,000 步预训练检查点。纯预训练行搭配作者发布的 IR2R 策略，检索上限为 10。后训练行采用第 15,001 步的 IR2R 策略，检索上限为 20。[2×512 纯预训练评测报告](20261129-author-policy-pretrain-2x512/README.md)
 

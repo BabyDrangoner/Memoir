@@ -32,5 +32,6 @@
   "../20261205-u08-b4-val-seen/summary.json": "d8c00660f6b1763c61388db685622678f8b614481a7b6aa9188e55123072b5be",
   "../20261204-u08-batch-seed/summary.json": "810d07306a36417f0ef5a1c744b164894c1ff6bebb00d72728b84255567dd11c",
   "../20261205-u08-batch-quality/summary.json": "a3b9255ae53d3f8736f8cbb82c4ef2c5ae602d74ed59d9d16e49a30dd9302805",
-  "../20261205-u08-batch-quality/protocol.json": "45bf743d90da4db1def3c745346cd0a973ada03b3886364fb93094ed80fcf72e"
+  "../20261205-u08-batch-quality/protocol.json": "45bf743d90da4db1def3c745346cd0a973ada03b3886364fb93094ed80fcf72e",
+  "../20261207-h14-memory-table2/metrics.json": "5cc25a16c4feb24c72f075f9849276347c6fd1bd194a04f97c47cee651cbb1bd"
 }

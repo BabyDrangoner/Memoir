@@ -258,9 +258,9 @@ python train_gsa.py \
 
 #### World-model comparison (Table II)
 
-![IR2R navigation results for U08 and earlier world models, grouped by validation split](results/20261130-table-ii-multiseed/table-ii.png)
+![IR2R navigation results for H14 with cross-instruction memory, U08, and earlier models on Val Seen and Val Unseen](results/20261130-table-ii-multiseed/table-ii.png)
 
-U08 uses three evaluation seeds with batch 4 on val_seen and batch 2 on val_unseen. The final row reports val_unseen at batch 8 for seed 0. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [RTX 4060 evaluation report](results/20261205-u08-evaluation/README.md) · [U08 code](experiments/u08/README.md)
+Across seeds 0, 1, and 2, H14 with cross-instruction memory averages **81.21% SR and 75.88% SPL** on Val Seen and **80.97% SR and 77.23% SPL** on Val Unseen. U08 averages 73.69% SR and 68.46% SPL on Val Seen and 78.29% SR and 73.92% SPL on Val Unseen. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [Per-seed results](results/20261130-table-ii-multiseed/per-seed.tsv) · [U08 code](experiments/u08/README.md)
 
 The [single-H14 navigation code](experiments/h14-memory/README.md) adds a cross-instruction panorama cache to frozen ScaleVLN-H14. The memory-only configuration achieved 80.97% SR and 77.23% SPL on IR2R val_unseen (2,349 instructions, batch 8, seed 0). [Configuration and evaluated source hashes](experiments/h14-memory/release.json)
 
