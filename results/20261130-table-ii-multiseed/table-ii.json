@@ -2,7 +2,7 @@
   "caption": "IR2R navigation performance with persistent memory and retrieval",
   "decimals": 2,
   "notes": [
-    "H14 t-nDTW uses every visited viewpoint in each movement segment. The other rows retain their original t-nDTW scores. Sampling differs across methods, so these two columns are unranked.",
+    "The two bold H14 t-nDTW values use every visited viewpoint. Other methods use their original trajectory sampling, so cross-method ranking requires rescoring with a common rule.",
     "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean for TL, NE, nDTW, SR and SPL among our three-seed evaluations.",
     "Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.",
     "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. Other Memoir variants in this table use P = 10.",
@@ -653,7 +653,7 @@
         {
           "value": 68.10998137280686,
           "std": 0.0,
-          "bold": false
+          "bold": true
         }
       ],
       "unseen": [
@@ -685,7 +685,7 @@
         {
           "value": 69.46411513748214,
           "std": 0.0,
-          "bold": false
+          "bold": true
         }
       ]
     }

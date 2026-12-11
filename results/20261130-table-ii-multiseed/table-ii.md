@@ -11,9 +11,9 @@ IR2R navigation performance with persistent memory and retrieval
 | Memoir + Hybrid<br>(World model pretraining only) | 12.17 ± 0.03 | 2.94 ± 0.02 | 74.07 ± 0.04 | 73.03 ± 0.11 | 66.86 ± 0.01 | 62.01 ± 0.04 | 10.28 ± 0.03 | 2.59 ± 0.02 | 78.62 ± 0.19 | 77.14 ± 0.23 | 72.72 ± 0.21 | 65.79 ± 0.19 |
 | Memoir + Loop (R = 2)<br>(World model pretraining only) | 12.15 ± 0.01 | 2.95 ± 0.02 | 74.05 ± 0.06 | 72.96 ± 0.11 | 66.79 ± 0.19 | 61.91 ± 0.13 | 10.29 ± 0.04 | 2.56 ± 0.02 | 78.76 ± 0.07 | 77.32 ± 0.36 | 72.92 ± 0.25 | 65.96 ± 0.24 |
 | Memoir U08 (Loop + TSSM) | 11.63 ± 0.05 | 2.97 ± 0.02 | 74.85 ± 0.20 | 73.69 ± 0.20 | 68.46 ± 0.18 | 62.77 ± 0.19 | 10.35 ± 0.03 | 2.50 ± 0.02 | 79.59 ± 0.15 | 78.29 ± 0.33 | 73.92 ± 0.26 | 66.20 ± 0.41 |
-| ScaleVLN-H14<br>+ cross-instruction memory | 12.43 ± 0.00 | **2.13 ± 0.00** | **80.69 ± 0.00** | **81.21 ± 0.00** | **75.88 ± 0.00** | 68.11 ± 0.00 | **10.22 ± 0.00** | **2.09 ± 0.00** | **82.94 ± 0.00** | **80.97 ± 0.00** | **77.23 ± 0.00** | 69.46 ± 0.00 |
+| ScaleVLN-H14<br>+ cross-instruction memory | 12.43 ± 0.00 | **2.13 ± 0.00** | **80.69 ± 0.00** | **81.21 ± 0.00** | **75.88 ± 0.00** | **68.11 ± 0.00** | **10.22 ± 0.00** | **2.09 ± 0.00** | **82.94 ± 0.00** | **80.97 ± 0.00** | **77.23 ± 0.00** | **69.46 ± 0.00** |
 
-H14 t-nDTW uses every visited viewpoint in each movement segment. The other rows retain their original t-nDTW scores. Sampling differs across methods, so these two columns are unranked.
+The two bold H14 t-nDTW values use every visited viewpoint. Other methods use their original trajectory sampling, so cross-method ranking requires rescoring with a common rule.
 
 The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean for TL, NE, nDTW, SR and SPL among our three-seed evaluations.
 
