@@ -1,0 +1,102 @@
+{
+  "batch": 4,
+  "tour_weight": "instruction_count",
+  "runs": [
+    {
+      "split": "val_seen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VS-B4-S0/predictions.json",
+      "episode_nDTW": 80.69333393989582,
+      "seed": 0,
+      "predictions_sha256": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+      "instructions": 1011,
+      "tours": 159,
+      "mean_segment_heads": 5.439169139465875,
+      "mean_physical_viewpoints": 7.143422354104847,
+      "final_segment_head_differs_from_stop": 290,
+      "author_t_ndtw": 61.218378801244896,
+      "regrouping_each_viewpoint_as_a_segment": 68.10998137280686,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    },
+    {
+      "split": "val_unseen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VU-B4-S0/predictions.json",
+      "episode_nDTW": 82.93968752347834,
+      "seed": 0,
+      "predictions_sha256": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+      "instructions": 2349,
+      "tours": 33,
+      "mean_segment_heads": 2.633461047254151,
+      "mean_physical_viewpoints": 6.313324819071945,
+      "final_segment_head_differs_from_stop": 2030,
+      "author_t_ndtw": 36.436263042250076,
+      "regrouping_each_viewpoint_as_a_segment": 69.46411513748214,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    },
+    {
+      "split": "val_seen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VS-B4-S1/predictions.json",
+      "episode_nDTW": 80.69333393989582,
+      "seed": 1,
+      "predictions_sha256": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+      "instructions": 1011,
+      "tours": 159,
+      "mean_segment_heads": 5.439169139465875,
+      "mean_physical_viewpoints": 7.143422354104847,
+      "final_segment_head_differs_from_stop": 290,
+      "author_t_ndtw": 61.218378801244896,
+      "regrouping_each_viewpoint_as_a_segment": 68.10998137280686,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    },
+    {
+      "split": "val_unseen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VU-B4-S1/predictions.json",
+      "episode_nDTW": 82.93968752347834,
+      "seed": 1,
+      "predictions_sha256": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+      "instructions": 2349,
+      "tours": 33,
+      "mean_segment_heads": 2.633461047254151,
+      "mean_physical_viewpoints": 6.313324819071945,
+      "final_segment_head_differs_from_stop": 2030,
+      "author_t_ndtw": 36.436263042250076,
+      "regrouping_each_viewpoint_as_a_segment": 69.46411513748214,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    },
+    {
+      "split": "val_seen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VS-B4-S2/predictions.json",
+      "episode_nDTW": 80.69333393989582,
+      "seed": 2,
+      "predictions_sha256": "b51cbff437c7730d40eda47c8dbfb6bd025a797f3b5d29ff39a55ed0c800e7b7",
+      "instructions": 1011,
+      "tours": 159,
+      "mean_segment_heads": 5.439169139465875,
+      "mean_physical_viewpoints": 7.143422354104847,
+      "final_segment_head_differs_from_stop": 290,
+      "author_t_ndtw": 61.218378801244896,
+      "regrouping_each_viewpoint_as_a_segment": 68.10998137280686,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    },
+    {
+      "split": "val_unseen",
+      "predictions": "outputs/h14-memory-table2-20261207/runs/H14MEM-T2-20261207-VU-B4-S2/predictions.json",
+      "episode_nDTW": 82.93968752347834,
+      "seed": 2,
+      "predictions_sha256": "056ec19aee9a6c5fc776d8db30eacf2ac709df62f2a47babcf43bd105a330568",
+      "instructions": 2349,
+      "tours": 33,
+      "mean_segment_heads": 2.633461047254151,
+      "mean_physical_viewpoints": 6.313324819071945,
+      "final_segment_head_differs_from_stop": 2030,
+      "author_t_ndtw": 36.436263042250076,
+      "regrouping_each_viewpoint_as_a_segment": 69.46411513748214,
+      "max_absolute_per_tour_difference_from_table_ii_reconstruction": 0.0
+    }
+  ],
+  "dtw_python": "1.5.3",
+  "sources": {
+    "train_ir2r.py": "ccf2bdd82fbace4091a84a8c1244d44c823a133a57fbe98a5535dbf051d329f2",
+    "nav_src/envs/eval_utils.py": "088269040a0272a48141757239737f7d6a2a353e2e995c016b4e588934b9dacf",
+    "nav_src/envs/r2r/iter_env.py": "29d2b54f7174643b4fd710ff443e8c959f421d68d271062f1a5cec2a78ac2b08"
+  }
+}

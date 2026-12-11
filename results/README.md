@@ -6,6 +6,8 @@
 
 单 H14 加跨指令记忆在 val_seen 上每个 seed 均成功 821/1,011 条，平均 **SR 81.21%，SPL 75.88%**。在 val_unseen 上每个 seed 均成功 1,902/2,349 条，平均 **SR 80.97%，SPL 77.23%**。[逐 seed 指标](20261130-table-ii-multiseed/per-seed.tsv)
 
+对这六份轨迹离线复算，按每个动作段的首视点评分，val_seen / val_unseen 的 t-nDTW 分别为 **61.22 / 36.44**。将每个实走视点都送入同一个评分函数，分别为 **68.11 / 69.46**。[复算方法、代码与逐 seed 结果](20261207-h14-memory-table2/README.md)
+
 U08 的 val_seen 平均 SR 为 73.69%，SPL 为 68.46%。val_unseen 平均 SR 为 78.29%，SPL 为 73.92%。[U08 评测报告](20261205-u08-evaluation/README.md) · [U08 代码和冻结配置](../experiments/u08/README.md)
 
 本项目各行给出 seed 0、1、2 的均值与样本标准差。作者 Memoir 行沿用论文报告的三次运行汇总。

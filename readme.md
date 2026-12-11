@@ -8,6 +8,8 @@
 
 Across seeds 0, 1, and 2, H14 with cross-instruction memory averages **81.21% SR and 75.88% SPL** on Val Seen and **80.97% SR and 77.23% SPL** on Val Unseen. U08 averages 73.69% SR and 68.46% SPL on Val Seen and 78.29% SR and 73.92% SPL on Val Unseen. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [Per-seed results](results/20261130-table-ii-multiseed/per-seed.tsv) · [U08 code](experiments/u08/README.md)
 
+On Val Unseen, H14 scores **36.44 t-nDTW** under the Table II convention of taking the first viewpoint of each movement segment. Scoring every visited viewpoint on the same trajectories gives **69.46** for each of the three seeds. [Offline scoring code and results](results/20261207-h14-memory-table2/README.md)
+
 The [single-H14 navigation code](experiments/h14-memory/README.md) adds a cross-instruction panorama cache to frozen ScaleVLN-H14. The memory-only configuration achieved 80.97% SR and 77.23% SPL on IR2R val_unseen (2,349 instructions, batch 8, seed 0). [Configuration and evaluated source hashes](experiments/h14-memory/release.json)
 
 ## Table II rendering skill
