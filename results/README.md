@@ -2,7 +2,7 @@
 
 ## 世界模型导航结果对比（Table II）
 
-![IR2R Table II 汇总 H14 加跨指令记忆、U08 及历史模型在两个验证集上的六项指标](20261130-table-ii-multiseed/table-ii.png)
+![IR2R Table II。H14 在已见和未见划分上的段首 t-nDTW 为 61.22 和 36.44，全部实走视点的诊断值为 68.11 和 69.46。](20261130-table-ii-multiseed/table-ii.png)
 
 单 H14 加跨指令记忆在 val_seen 上每个 seed 均成功 821/1,011 条，平均 **SR 81.21%，SPL 75.88%**。在 val_unseen 上每个 seed 均成功 1,902/2,349 条，平均 **SR 80.97%，SPL 77.23%**。[逐 seed 指标](20261130-table-ii-multiseed/per-seed.tsv)
 

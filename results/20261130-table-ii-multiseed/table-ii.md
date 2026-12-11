@@ -12,8 +12,11 @@ IR2R navigation performance with persistent memory and retrieval
 | Memoir + Loop (R = 2)<br>(World model pretraining only) | 12.15 ± 0.01 | 2.95 ± 0.02 | 74.05 ± 0.06 | 72.96 ± 0.11 | 66.79 ± 0.19 | 61.91 ± 0.13 | 10.29 ± 0.04 | 2.56 ± 0.02 | 78.76 ± 0.07 | 77.32 ± 0.36 | 72.92 ± 0.25 | 65.96 ± 0.24 |
 | Memoir U08 (Loop + TSSM) | 11.63 ± 0.05 | 2.97 ± 0.02 | 74.85 ± 0.20 | 73.69 ± 0.20 | 68.46 ± 0.18 | **62.77 ± 0.19** | 10.35 ± 0.03 | 2.50 ± 0.02 | 79.59 ± 0.15 | 78.29 ± 0.33 | 73.92 ± 0.26 | **66.20 ± 0.41** |
 | ScaleVLN-H14<br>+ cross-instruction memory | 12.43 ± 0.00 | **2.13 ± 0.00** | **80.69 ± 0.00** | **81.21 ± 0.00** | **75.88 ± 0.00** | 61.22 ± 0.00 | **10.22 ± 0.00** | **2.09 ± 0.00** | **82.94 ± 0.00** | **80.97 ± 0.00** | **77.23 ± 0.00** | 36.44 ± 0.00 |
+| &nbsp;&nbsp;&nbsp;&nbsp;All visited viewpoints (diagnostic) | — | — | — | — | — | 68.11 ± 0.00 | — | — | — | — | — | 69.46 ± 0.00 |
 
-The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column across our three-seed evaluations.
+Table II t-nDTW uses the first viewpoint of each movement segment. The indented H14 diagnostic scores every visited viewpoint on the same trajectories.
+
+The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column among our three-seed evaluations using Table II scoring.
 
 Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.
 
@@ -30,5 +33,3 @@ Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Lo
 U08 combines the Loop policy at step 6,004 and its E8 STOP adapter with the author’s TSSM policy at step 9,501, using five imagination steps.
 
 H14 uses the frozen ScaleVLN-H14 policy with panorama memory retained across instructions within each tour.
-
-Official t-nDTW uses the first viewpoint of each recorded movement segment. A segment may contain multiple physical edges.

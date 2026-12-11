@@ -4,7 +4,7 @@
 
 ## World-model comparison (Table II)
 
-![IR2R navigation results for H14 with cross-instruction memory, U08, and earlier models on Val Seen and Val Unseen](results/20261130-table-ii-multiseed/table-ii.png)
+![IR2R Table II. H14 t-nDTW is 61.22 on Val Seen and 36.44 on Val Unseen. Scoring all visited viewpoints gives 68.11 and 69.46.](results/20261130-table-ii-multiseed/table-ii.png)
 
 Across seeds 0, 1, and 2, H14 with cross-instruction memory averages **81.21% SR and 75.88% SPL** on Val Seen and **80.97% SR and 77.23% SPL** on Val Unseen. U08 averages 73.69% SR and 68.46% SPL on Val Seen and 78.29% SR and 73.92% SPL on Val Unseen. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [Per-seed results](results/20261130-table-ii-multiseed/per-seed.tsv) · [U08 code](experiments/u08/README.md)
 

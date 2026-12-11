@@ -2,7 +2,8 @@
   "caption": "IR2R navigation performance with persistent memory and retrieval",
   "decimals": 2,
   "notes": [
-    "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column across our three-seed evaluations.",
+    "Table II t-nDTW uses the first viewpoint of each movement segment. The indented H14 diagnostic scores every visited viewpoint on the same trajectories.",
+    "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column among our three-seed evaluations using Table II scoring.",
     "Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.",
     "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. Other Memoir variants in this table use P = 10.",
     "The 2 × 512 pair shares pretraining step 1,000, selected by world-model loss on train_dev. The 4 × 768 pair shares the final pretraining checkpoint at step 5,000.",
@@ -10,8 +11,7 @@
     "The four models labeled “World model pretraining only” use the author’s IR2R policy and encoders with five imagination steps. Hybrid uses pretraining step 5,000. Loop uses step 3,000, selected by val_unseen SR across five checkpoints.",
     "Hybrid uses three Mamba-2 layers and one causal attention layer at width 768. Loop applies the shared attention layer twice (R = 2).",
     "U08 combines the Loop policy at step 6,004 and its E8 STOP adapter with the author’s TSSM policy at step 9,501, using five imagination steps.",
-    "H14 uses the frozen ScaleVLN-H14 policy with panorama memory retained across instructions within each tour.",
-    "Official t-nDTW uses the first viewpoint of each recorded movement segment. A segment may contain multiple physical edges."
+    "H14 uses the frozen ScaleVLN-H14 policy with panorama memory retained across instructions within each tour."
   ],
   "rows": [
     {
@@ -688,6 +688,34 @@
           "bold": false
         }
       ]
+    },
+    {
+      "method": "    All visited viewpoints (diagnostic)",
+      "group_before": false,
+      "seen": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "value": 68.10998137280686,
+          "std": 0.0,
+          "bold": false
+        }
+      ],
+      "unseen": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+          "value": 69.46411513748214,
+          "std": 0.0,
+          "bold": false
+        }
+      ]
     }
   ],
   "sources": {
@@ -701,7 +729,8 @@
       "Memoir + Hybrid\n(World model pretraining only)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
       "Memoir + Loop (R = 2)\n(World model pretraining only)": "results/memoir/20261129-loop-best3000-validation/README.md",
       "ScaleVLN-H14\n+ cross-instruction memory": "../20261207-h14-memory-table2/metrics.json",
-      "Memoir U08 (Loop + TSSM)": "u08-metrics.json"
+      "Memoir U08 (Loop + TSSM)": "u08-metrics.json",
+      "    All visited viewpoints (diagnostic)": "../20261207-h14-memory-table2/tour-rescore-three-seeds.json"
     }
   },
   "addition_provenance": {
@@ -774,6 +803,12 @@
   "h14_memory_provenance": {
     "source_table_revision": "df0d8facb4d650f24e65e34b66683643ef7a6bf8",
     "source_table": "results/20261130-table-ii-multiseed/table-ii.json",
-    "metrics_sha256": "5cc25a16c4feb24c72f075f9849276347c6fd1bd194a04f97c47cee651cbb1bd"
+    "metrics_sha256": "5cc25a16c4feb24c72f075f9849276347c6fd1bd194a04f97c47cee651cbb1bd",
+    "tour_rescore": {
+      "source": "../20261207-h14-memory-table2/tour-rescore-three-seeds.json",
+      "sha256": "0c3e63049d59b3ac6371651d95490ebfd8f7612d0968d4299c88d3739ccb2d4c",
+      "diagnostic_field": "regrouping_each_viewpoint_as_a_segment",
+      "per_seed_tsv_id": "h14_memory_all_viewpoints_diagnostic"
+    }
   }
 }
