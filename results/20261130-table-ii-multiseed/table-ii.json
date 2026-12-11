@@ -2,8 +2,8 @@
   "caption": "IR2R navigation performance with persistent memory and retrieval",
   "decimals": 2,
   "notes": [
-    "Table II t-nDTW uses the first viewpoint of each movement segment. The indented H14 diagnostic scores every visited viewpoint on the same trajectories.",
-    "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean in each column among our three-seed evaluations using Table II scoring.",
+    "H14 t-nDTW uses every visited viewpoint in each movement segment. The other rows retain their original t-nDTW scores. Sampling differs across methods, so these two columns are unranked.",
+    "The SOTA row gives the published three-run results for Memoir (GR-DUET) from Table II of Memoir v2. Bold marks the best unrounded mean for TL, NE, nDTW, SR and SPL among our three-seed evaluations.",
     "Our evaluations cover 1,011 Seen or 2,349 Unseen instructions per seed. Values with ± give the mean and sample SD across seeds 0, 1 and 2 for each fixed model. TL and NE are in meters. Other metrics use a 0–100 scale.",
     "P is the retrieval cap. The post-trained 2 × 512 model uses P = 20. Other Memoir variants in this table use P = 10.",
     "The 2 × 512 pair shares pretraining step 1,000, selected by world-model loss on train_dev. The 4 × 768 pair shares the final pretraining checkpoint at step 5,000.",
@@ -585,7 +585,7 @@
         {
           "value": 62.77490233474226,
           "std": 0.1940849436586874,
-          "bold": true
+          "bold": false
         }
       ],
       "unseen": [
@@ -617,7 +617,7 @@
         {
           "value": 66.20162308010818,
           "std": 0.40970832491192316,
-          "bold": true
+          "bold": false
         }
       ]
     },
@@ -651,7 +651,7 @@
           "bold": true
         },
         {
-          "value": 61.218378801244896,
+          "value": 68.10998137280686,
           "std": 0.0,
           "bold": false
         }
@@ -683,34 +683,6 @@
           "bold": true
         },
         {
-          "value": 36.436263042250076,
-          "std": 0.0,
-          "bold": false
-        }
-      ]
-    },
-    {
-      "method": "    All visited viewpoints (diagnostic)",
-      "group_before": false,
-      "seen": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        {
-          "value": 68.10998137280686,
-          "std": 0.0,
-          "bold": false
-        }
-      ],
-      "unseen": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        {
           "value": 69.46411513748214,
           "std": 0.0,
           "bold": false
@@ -729,8 +701,7 @@
       "Memoir + Hybrid\n(World model pretraining only)": "results/memoir/20261124-author-policy-pretrain-world-swap/report.json",
       "Memoir + Loop (R = 2)\n(World model pretraining only)": "results/memoir/20261129-loop-best3000-validation/README.md",
       "ScaleVLN-H14\n+ cross-instruction memory": "../20261207-h14-memory-table2/metrics.json",
-      "Memoir U08 (Loop + TSSM)": "u08-metrics.json",
-      "    All visited viewpoints (diagnostic)": "../20261207-h14-memory-table2/tour-rescore-three-seeds.json"
+      "Memoir U08 (Loop + TSSM)": "u08-metrics.json"
     }
   },
   "addition_provenance": {
@@ -807,8 +778,8 @@
     "tour_rescore": {
       "source": "../20261207-h14-memory-table2/tour-rescore-three-seeds.json",
       "sha256": "0c3e63049d59b3ac6371651d95490ebfd8f7612d0968d4299c88d3739ccb2d4c",
-      "diagnostic_field": "regrouping_each_viewpoint_as_a_segment",
-      "per_seed_tsv_id": "h14_memory_all_viewpoints_diagnostic"
+      "per_seed_tsv_id": "h14_memory",
+      "reported_t_ndtw_field": "regrouping_each_viewpoint_as_a_segment"
     }
   }
 }

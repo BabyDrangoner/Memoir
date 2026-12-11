@@ -4,11 +4,11 @@
 
 ## World-model comparison (Table II)
 
-![IR2R Table II. H14 t-nDTW is 61.22 on Val Seen and 36.44 on Val Unseen. Scoring all visited viewpoints gives 68.11 and 69.46.](results/20261130-table-ii-multiseed/table-ii.png)
+![IR2R Table II. H14 with cross-instruction memory scores 68.11 t-nDTW on Val Seen and 69.46 on Val Unseen.](results/20261130-table-ii-multiseed/table-ii.png)
 
 Across seeds 0, 1, and 2, H14 with cross-instruction memory averages **81.21% SR and 75.88% SPL** on Val Seen and **80.97% SR and 77.23% SPL** on Val Unseen. U08 averages 73.69% SR and 68.46% SPL on Val Seen and 78.29% SR and 73.92% SPL on Val Unseen. [Full table](results/20261130-table-ii-multiseed/table-ii.md) · [Per-seed results](results/20261130-table-ii-multiseed/per-seed.tsv) · [U08 code](experiments/u08/README.md)
 
-On Val Unseen, H14 scores **36.44 t-nDTW** under the Table II convention of taking the first viewpoint of each movement segment. Scoring every visited viewpoint on the same trajectories gives **69.46** for each of the three seeds. [Offline scoring code and results](results/20261207-h14-memory-table2/README.md)
+Table II reports H14 t-nDTW using every viewpoint the robot visited, including intermediate viewpoints within a movement segment. Each seed scores **68.11 on Val Seen** and **69.46 on Val Unseen**. The other methods retain their original scores, so a t-nDTW ranking requires rescoring their trajectories with the same rule. [Scoring code and per-seed results](results/20261207-h14-memory-table2/README.md)
 
 The [single-H14 navigation code](experiments/h14-memory/README.md) adds a cross-instruction panorama cache to frozen ScaleVLN-H14. The memory-only configuration achieved 80.97% SR and 77.23% SPL on IR2R val_unseen (2,349 instructions, batch 8, seed 0). [Configuration and evaluated source hashes](experiments/h14-memory/release.json)
 

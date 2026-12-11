@@ -2,12 +2,12 @@
 
 对 batch 4、seed 0、1、2 的六份完整预测分别离线评分。下表给出每个划分的三 seed 均值。三个 seed 的运行调度顺序不同，同一划分的预测文件 SHA-256 相同，三个指标的样本标准差均为 0。[逐 seed 复算数值与轨迹 SHA-256](tour-rescore-three-seeds.json) · [各次运行的指标与执行顺序 SHA-256](metrics.json)
 
-| 划分 | 每个 seed 的指令数 | tour 数 | 单指令 nDTW | Table II t-nDTW（每段首视点） | 全部实走视点 t-nDTW（诊断） | 差值（百分点） |
+| 划分 | 每个 seed 的指令数 | tour 数 | 单指令 nDTW | 旧版 t-nDTW（每段首视点） | Table II 修正后 t-nDTW（全部实走视点） | 差值（百分点） |
 |---|---:|---:|---:|---:|---:|---:|
 | val_seen | 1,011 | 159 | 80.69 | 61.22 | 68.11 | +6.89 |
 | val_unseen | 2,349 | 33 | 82.94 | 36.44 | 69.46 | +33.03 |
 
-两个 t-nDTW 列使用相同的实走轨迹、参考路线、tour 内指令顺序和评分函数。Table II 从每个动作段只取首视点，诊断列按原顺序放入段内每个实走视点。两者都在每条 tour 内约束相邻指令的结束与开始位置，再按各 tour 的指令数加权汇总。[Table II](../20261130-table-ii-multiseed/table-ii.md) · [Memoir 评分函数](../../nav_src/envs/eval_utils.py)
+Table II 的 H14 行采用全部实走视点。旧版 Memoir 评分代码每段只取首视点，当一次动作跨过多条边时会漏掉途中视点，甚至实际停点。上表两列使用相同的轨迹、参考路线、tour 内指令顺序和评分函数，均按各 tour 的指令数加权汇总。其他模型沿用原评分，比较 t-nDTW 排名需要对各模型使用相同的取点规则。[Table II](../20261130-table-ii-multiseed/table-ii.md) · [Memoir 评分函数](../../nav_src/envs/eval_utils.py)
 
 在 val_unseen 上，一条指令平均记录 6.31 个实走视点，按段首取样后平均留下 2.63 个。2,349 条指令中有 2,030 条的最后一段首视点与实际停点不同。改变取样使同一批轨迹的得分相差 33.03 个百分点。
 
